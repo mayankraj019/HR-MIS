@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
-import { UserRole, ROLES } from "@/types/roles";
+import { UserRole } from "@/types/roles";
 import { NAVIGATION_GROUPS } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import {
+  type LucideIcon,
   LayoutDashboard,
   Footprints,
   CalendarClock,
@@ -21,64 +22,157 @@ import {
   FileSpreadsheet,
   History,
   MapPin,
-  Building2,
+  ChevronRight,
+  ChevronLeft,
 } from "lucide-react";
 
 interface DesktopSidebarProps {
   currentRole: UserRole;
   currentPath?: string;
   onNavigate?: (href: string) => void;
+  onCloseSidebar?: () => void;
 }
+
+interface NavIconConfig {
+  icon: LucideIcon;
+  color: string;
+  activeColor: string;
+  bgSoft: string;
+}
+
+const ICON_CONFIG: Record<string, NavIconConfig> = {
+  LayoutDashboard: {
+    icon: LayoutDashboard,
+    color: "text-blue-600",
+    activeColor: "text-blue-700",
+    bgSoft: "bg-blue-50 text-blue-700",
+  },
+  MapPinCheckInside: {
+    icon: MapPin,
+    color: "text-emerald-600",
+    activeColor: "text-emerald-700",
+    bgSoft: "bg-emerald-50 text-emerald-700",
+  },
+  Footprints: {
+    icon: Footprints,
+    color: "text-sky-600",
+    activeColor: "text-sky-700",
+    bgSoft: "bg-sky-50 text-sky-700",
+  },
+  CalendarClock: {
+    icon: CalendarClock,
+    color: "text-amber-600",
+    activeColor: "text-amber-700",
+    bgSoft: "bg-amber-50 text-amber-700",
+  },
+  Luggage: {
+    icon: Luggage,
+    color: "text-indigo-600",
+    activeColor: "text-indigo-700",
+    bgSoft: "bg-indigo-50 text-indigo-700",
+  },
+  CheckSquare: {
+    icon: CheckSquare,
+    color: "text-amber-500",
+    activeColor: "text-amber-600",
+    bgSoft: "bg-amber-50 text-amber-700",
+  },
+  CalendarDays: {
+    icon: CalendarDays,
+    color: "text-rose-600",
+    activeColor: "text-rose-700",
+    bgSoft: "bg-rose-50 text-rose-700",
+  },
+  ListTodo: {
+    icon: ListTodo,
+    color: "text-violet-600",
+    activeColor: "text-violet-700",
+    bgSoft: "bg-violet-50 text-violet-700",
+  },
+  Users: {
+    icon: Users,
+    color: "text-blue-600",
+    activeColor: "text-blue-700",
+    bgSoft: "bg-blue-50 text-blue-700",
+  },
+  UserCheck: {
+    icon: UserCheck,
+    color: "text-teal-600",
+    activeColor: "text-teal-700",
+    bgSoft: "bg-teal-50 text-teal-700",
+  },
+  FolderLock: {
+    icon: FolderLock,
+    color: "text-amber-600",
+    activeColor: "text-amber-700",
+    bgSoft: "bg-amber-50 text-amber-700",
+  },
+  GitMerge: {
+    icon: GitMerge,
+    color: "text-purple-600",
+    activeColor: "text-purple-700",
+    bgSoft: "bg-purple-50 text-purple-700",
+  },
+  GraduationCap: {
+    icon: GraduationCap,
+    color: "text-sky-600",
+    activeColor: "text-sky-700",
+    bgSoft: "bg-sky-50 text-sky-700",
+  },
+  ShieldAlert: {
+    icon: ShieldAlert,
+    color: "text-red-600",
+    activeColor: "text-red-700",
+    bgSoft: "bg-red-50 text-red-700",
+  },
+  FileSpreadsheet: {
+    icon: FileSpreadsheet,
+    color: "text-emerald-600",
+    activeColor: "text-emerald-700",
+    bgSoft: "bg-emerald-50 text-emerald-700",
+  },
+  History: {
+    icon: History,
+    color: "text-slate-600",
+    activeColor: "text-slate-800",
+    bgSoft: "bg-slate-100 text-slate-800",
+  },
+};
 
 export function DesktopSidebar({
   currentRole,
   currentPath = "/dashboard",
   onNavigate,
+  onCloseSidebar,
 }: DesktopSidebarProps) {
-  const roleDef = ROLES[currentRole];
-
-  // Map icon names to Lucide icons
-  const renderIcon = (name: string) => {
-    const props = { className: "w-4 h-4 shrink-0 text-slate-500 group-hover:text-slate-900" };
-    switch (name) {
-      case "LayoutDashboard":
-        return <LayoutDashboard {...props} />;
-      case "MapPinCheckInside":
-        return <MapPin {...props} />;
-      case "Footprints":
-        return <Footprints {...props} />;
-      case "CalendarClock":
-        return <CalendarClock {...props} />;
-      case "Luggage":
-        return <Luggage {...props} />;
-      case "CheckSquare":
-        return <CheckSquare {...props} />;
-      case "CalendarDays":
-        return <CalendarDays {...props} />;
-      case "ListTodo":
-        return <ListTodo {...props} />;
-      case "Users":
-        return <Users {...props} />;
-      case "UserCheck":
-        return <UserCheck {...props} />;
-      case "FolderLock":
-        return <FolderLock {...props} />;
-      case "GitMerge":
-        return <GitMerge {...props} />;
-      case "GraduationCap":
-        return <GraduationCap {...props} />;
-      case "ShieldAlert":
-        return <ShieldAlert {...props} />;
-      case "FileSpreadsheet":
-        return <FileSpreadsheet {...props} />;
-      case "History":
-        return <History {...props} />;
-      default:
-        return <LayoutDashboard {...props} />;
-    }
+  const renderIcon = (name: string, isActive: boolean) => {
+    const config = ICON_CONFIG[name] || {
+      icon: LayoutDashboard,
+      color: "text-blue-600",
+      activeColor: "text-blue-700",
+      bgSoft: "bg-blue-50 text-blue-700",
+    };
+    const IconComponent = config.icon;
+    return (
+      <span
+        className={cn(
+          "flex items-center justify-center w-7 h-7 rounded-md transition-all shrink-0",
+          isActive
+            ? config.bgSoft
+            : "bg-slate-50/80 group-hover:bg-slate-100"
+        )}
+      >
+        <IconComponent
+          strokeWidth={2}
+          className={cn(
+            "w-5 h-5 transition-transform duration-150 group-hover:scale-105",
+            isActive ? config.activeColor : config.color
+          )}
+        />
+      </span>
+    );
   };
 
-  // Filter groups and items permitted for current role
   const visibleGroups = NAVIGATION_GROUPS.filter((g) =>
     g.allowedRoles.includes(currentRole)
   ).map((group) => ({
@@ -87,93 +181,74 @@ export function DesktopSidebar({
   })).filter((group) => group.items.length > 0);
 
   return (
-    <aside className="w-64 bg-white border-r border-slate-200 flex flex-col justify-between h-screen shrink-0 text-left select-none">
-      {/* Brand Header */}
-      <div>
-        <div className="h-14 px-5 border-b border-slate-200 flex items-center gap-3">
-          <div className="w-8 h-8 rounded bg-slate-900 text-white flex items-center justify-center font-bold text-sm shrink-0">
-            <Building2 className="w-4 h-4 text-white" />
-          </div>
-          <div className="overflow-hidden">
-            <div className="text-xs font-bold text-slate-900 tracking-tight leading-tight">
-              BAIF HR MIS
-            </div>
-            <div className="text-[10px] text-slate-400 font-medium truncate">
-              Gujarat / SSP 2.0
-            </div>
-          </div>
-        </div>
-
-        {/* Active Role Indicator */}
-        <div className="px-5 py-3 bg-slate-50/60 border-b border-slate-100">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">
-            Active Workspace
-          </div>
-          <div className="text-xs font-bold text-slate-800 truncate mt-0.5">
-            {roleDef.title}
-          </div>
-          <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
-            {roleDef.scopeDescription}
-          </p>
-        </div>
-
-        {/* Grouped Navigation Links */}
-        <nav className="p-3 space-y-4 overflow-y-auto max-h-[calc(100vh-190px)]">
-          {visibleGroups.map((group) => (
+    <aside className="w-72 bg-white flex flex-col h-full shrink-0 text-left select-none overflow-hidden border-r border-[#E2E8F0]">
+      {/* Navigation Groups - Independent Scrollable Container */}
+      <nav className="flex-1 overflow-y-auto min-h-0 px-3 py-3 space-y-4">
+        {visibleGroups.map((group) => {
+          const isOverview =
+            group.id === "home" || group.title.toLowerCase() === "overview";
+          return (
             <div key={group.id} className="space-y-1">
-              <div className="px-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                {group.title}
-              </div>
-              {group.items.map((item) => {
-                const isActive = currentPath === item.href;
-                return (
+              <div className="flex items-center justify-between px-2 min-h-[24px] text-[10px] font-bold text-[#64748B] uppercase tracking-wider">
+                <span>{group.title}</span>
+                {isOverview && onCloseSidebar && (
                   <button
-                    key={item.id}
                     type="button"
-                    onClick={() => onNavigate?.(item.href)}
-                    className={cn(
-                      "w-full flex items-center justify-between px-2.5 py-2 text-xs rounded-md transition-colors group",
-                      isActive
-                        ? "bg-slate-900 text-white font-medium"
-                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                    )}
+                    onClick={onCloseSidebar}
+                    aria-label="Collapse sidebar"
+                    title="Collapse sidebar"
+                    className="w-5 h-5 rounded bg-white hover:bg-[#EAF1F8] border border-[#E2E8F0] shadow-xs text-[#122F53] transition-colors flex items-center justify-center cursor-pointer"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <span className={isActive ? "text-white" : ""}>
-                        {renderIcon(item.iconName)}
-                      </span>
-                      <span>{item.title}</span>
-                    </div>
-
-                    {item.badge && (
-                      <span
-                        className={cn(
-                          "px-1.5 py-0.2 text-[10px] font-semibold rounded-full border",
-                          isActive
-                            ? "bg-slate-800 text-white border-slate-700"
-                            : item.badgeVariant === "warning"
-                            ? "bg-amber-50 text-amber-800 border-amber-200"
-                            : "bg-slate-100 text-slate-600 border-slate-200"
-                        )}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
+                    <ChevronLeft className="w-2.5 h-2.5" strokeWidth={2.5} />
                   </button>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
-      </div>
+                )}
+              </div>
+            {group.items.map((item) => {
+              const isActive = currentPath === item.href;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate?.(item.href)}
+                  className={cn(
+                    "w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg transition-all duration-150 group font-medium",
+                    isActive
+                      ? "bg-[#EAF1F8] text-[#122F53] font-bold border-l-4 border-[#122F53] shadow-sm pl-2"
+                      : "text-[#334155] hover:bg-[#EAF1F8] hover:text-[#122F53]"
+                  )}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {renderIcon(item.iconName, isActive)}
+                    <span className="truncate">{item.title}</span>
+                  </div>
+
+                  {item.badge ? (
+                    <span
+                      className={cn(
+                        "px-2 py-0.5 text-[10px] font-bold rounded-full",
+                        isActive
+                          ? "bg-[#122F53] text-white"
+                          : item.badgeVariant === "warning"
+                          ? "bg-[#FEF3C7] text-[#B45309]"
+                          : "bg-[#EAF1F8] text-[#122F53]"
+                      )}
+                    >
+                      {item.badge}
+                    </span>
+                  ) : isActive ? (
+                    <ChevronRight className="w-3.5 h-3.5 text-[#122F53]" />
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        );
+      })}
+    </nav>
 
       {/* Footer System Status */}
-      <div className="p-3 border-t border-slate-100 bg-slate-50/50 text-[11px] text-slate-400 flex items-center justify-between">
-        <span>v1.0.0 (SSP 2.0)</span>
-        <span className="flex items-center gap-1 font-mono text-[10px]">
-          <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
-          Supabase Connected
-        </span>
+      <div className="p-3 border-t border-[#E2E8F0] bg-[#F8FAFC] text-[11px] text-[#64748B] flex items-center justify-between shrink-0">
+        <span className="font-medium text-[#64748B]">HR MIS v1.0</span>
       </div>
     </aside>
   );

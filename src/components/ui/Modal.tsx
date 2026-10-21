@@ -49,7 +49,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#122F53]/40 backdrop-blur-[2px] animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -61,21 +61,21 @@ export function Modal({
       />
       <div
         className={cn(
-          "relative w-full bg-white rounded-lg border border-slate-200 shadow-xl overflow-hidden z-10 text-left animate-in zoom-in-95 duration-150",
+          "relative w-full bg-white rounded-xl border border-[#E2E8F0] shadow-xl overflow-hidden z-10 text-left animate-in zoom-in-95 duration-150",
           widthStyles[maxWidth]
         )}
       >
-        <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between">
+        <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-start justify-between">
           <div>
-            <h3 id="modal-title" className="text-base font-semibold text-slate-900">
+            <h3 id="modal-title" className="text-base font-semibold text-[#122F53]">
               {title}
             </h3>
-            {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
+            {description && <p className="text-xs text-[#64748B] mt-0.5">{description}</p>}
           </div>
           <button
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-1 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="p-1 rounded-md text-[#64748B] hover:text-[#122F53] hover:bg-[#EAF1F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#122F53]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -84,7 +84,7 @@ export function Modal({
         <div className="p-5 max-h-[75vh] overflow-y-auto">{children}</div>
 
         {footer && (
-          <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <div className="px-5 py-3.5 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-2.5">
             {footer}
           </div>
         )}

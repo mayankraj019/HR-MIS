@@ -12,19 +12,19 @@ export function StatusBadge({ status, size = "md", className }: StatusBadgeProps
   const normalized = status.toUpperCase();
 
   const styles: Record<string, string> = {
-    DRAFT: "bg-slate-100 text-slate-700 border-slate-300",
-    SUBMITTED: "bg-blue-50 text-blue-700 border-blue-200",
-    APPROVED: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    REJECTED: "bg-red-50 text-red-700 border-red-200",
-    CANCELLED: "bg-amber-50 text-amber-800 border-amber-200",
-    CLOSED: "bg-slate-100 text-slate-600 border-slate-200",
-    PRESENT: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    ABSENT: "bg-red-50 text-red-700 border-red-200",
-    HALF_DAY: "bg-amber-50 text-amber-800 border-amber-200",
-    REGULARISED: "bg-blue-50 text-blue-700 border-blue-200",
+    DRAFT: "bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]",
+    SUBMITTED: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
+    APPROVED: "bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]",
+    REJECTED: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
+    CANCELLED: "bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]",
+    CLOSED: "bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]",
+    PRESENT: "bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]",
+    ABSENT: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
+    HALF_DAY: "bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]",
+    REGULARISED: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
   };
 
-  const currentStyle = styles[normalized] || "bg-slate-100 text-slate-700 border-slate-300";
+  const currentStyle = styles[normalized] || "bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]";
 
   return (
     <span

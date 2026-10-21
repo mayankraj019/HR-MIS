@@ -7,4 +7,5 @@ const nextConfig = {
   },
 };
 
+// Hot-reload trigger: BAIF Logo Integration
 export default nextConfig;

@@ -2,8 +2,16 @@ import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Enterprise HR MIS | BAIF Livelihoods Gujarat",
+  title: "HR MIS",
   description: "Human Resources Management Information System for Swayamshree Project (SSP 2.0)",
+  icons: {
+    icon: [
+      { url: "/baif-emblem.png?v=3", type: "image/png" },
+      { url: "/favicon.ico?v=3", type: "image/x-icon" },
+    ],
+    shortcut: "/baif-emblem.png?v=3",
+    apple: "/baif-emblem.png?v=3",
+  },
 };
 
 export const viewport: Viewport = {
@@ -21,7 +29,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="antialiased bg-slate-50 text-slate-900 min-h-screen">
+      <body className="antialiased bg-[#F8FAFC] text-[#122F53] min-h-screen">
         {children}
       </body>
     </html>

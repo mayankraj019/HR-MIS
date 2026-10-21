@@ -67,17 +67,17 @@ export function GPSLocationCapture({
     if (acc <= 25) {
       return {
         label: `High Accuracy (±${acc}m)`,
-        style: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        style: "bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]",
       };
     } else if (acc <= 75) {
       return {
         label: `Acceptable (±${acc}m)`,
-        style: "bg-blue-50 text-blue-700 border-blue-200",
+        style: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
       };
     } else {
       return {
         label: `Low Accuracy (±${acc}m)`,
-        style: "bg-amber-50 text-amber-800 border-amber-200",
+        style: "bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]",
       };
     }
   };
@@ -85,49 +85,49 @@ export function GPSLocationCapture({
   return (
     <div className={cn("w-full flex flex-col gap-2 text-left", className)}>
       <div className="flex items-center justify-between">
-        <label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
-          <MapPin className="w-3.5 h-3.5 text-slate-500" />
+        <label className="text-xs font-semibold text-[#122F53] flex items-center gap-1.5">
+          <MapPin className="w-3.5 h-3.5 text-[#122F53]" />
           {label}
-          {required && <span className="text-red-500 font-bold">*</span>}
+          {required && <span className="text-[#B91C1C] font-bold">*</span>}
         </label>
         {coordinate && (
-          <span className="text-[11px] text-slate-500">
-            {new Date(coordinate.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+          <span className="text-[11px] text-[#1D4ED8] font-medium">
+            Acquired at {new Date(coordinate.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
           </span>
         )}
       </div>
 
-      <div className="p-3 bg-white border border-slate-200 rounded-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-subtle">
+      <div className="p-3.5 bg-white border border-[#E2E8F0] rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-subtle hover:border-[#87CEEB] transition-colors">
         {coordinate ? (
           <div className="flex items-start sm:items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-full bg-[#F0FDF4] text-[#15803D] flex items-center justify-center shrink-0 border border-[#BBF7D0] shadow-sm">
+              <CheckCircle2 className="w-4 h-4 text-[#15803D]" />
             </div>
             <div>
-              <div className="text-xs font-semibold text-slate-900 font-mono">
-                {coordinate.latitude.toFixed(6)}° N, {coordinate.longitude.toFixed(6)}° E
+              <div className="text-xs font-semibold text-[#122F53] font-mono flex items-center gap-2">
+                <span>{coordinate.latitude.toFixed(6)}° N, {coordinate.longitude.toFixed(6)}° E</span>
               </div>
               <div className="mt-1 flex items-center gap-2">
                 <span
                   className={cn(
-                    "px-2 py-0.5 text-[10px] font-medium border rounded-full",
+                    "px-2 py-0.5 text-[10px] font-semibold border rounded-full",
                     getAccuracyBadge(coordinate.accuracyMeters).style
                   )}
                 >
                   {getAccuracyBadge(coordinate.accuracyMeters).label}
                 </span>
-                <span className="text-[10px] text-slate-500">GNSS Hardware Fix</span>
+                <span className="text-[10px] text-[#64748B] font-medium">GNSS Hardware Lock</span>
               </div>
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2.5 text-slate-500">
-            <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center shrink-0 text-slate-400">
+          <div className="flex items-center gap-3 text-[#64748B]">
+            <div className="w-9 h-9 rounded-full bg-[#EAF1F8] flex items-center justify-center shrink-0 text-[#122F53] border border-[#E2E8F0]">
               <MapPin className="w-4 h-4" />
             </div>
             <div className="text-xs">
-              <span className="font-medium text-slate-700">No GNSS coordinates acquired.</span>
-              <p className="text-[11px] text-slate-400">Required for official field visits & attendance.</p>
+              <span className="font-semibold text-[#122F53]">No GNSS coordinates acquired yet.</span>
+              <p className="text-[11px] text-[#64748B]">Mandatory for official field visits & attendance proof.</p>
             </div>
           </div>
         )}
@@ -153,8 +153,8 @@ export function GPSLocationCapture({
       </div>
 
       {error && (
-        <div className="flex items-center gap-1.5 text-xs text-red-600 bg-red-50 p-2.5 rounded border border-red-200">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-1.5 text-xs text-[#B91C1C] bg-[#FEF2F2] p-2.5 rounded border border-[#FECACA]">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-[#B91C1C]" />
           <span>{error}</span>
         </div>
       )}

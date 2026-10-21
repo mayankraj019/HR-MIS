@@ -102,10 +102,10 @@ export function ApprovalControls({
         }
       >
         <div className="flex flex-col gap-3">
-          <div className="p-3 bg-amber-50 border border-amber-200 rounded text-xs text-amber-800 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
+          <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg text-xs text-[#1D4ED8] flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#1D4ED8] mt-0.5" />
             <span>
-              This decision will be permanently logged in the system audit trail and sent to the submitter.
+              This decision will be permanently logged in the system audit trail (BR-04) and notified to the submitter.
             </span>
           </div>
 

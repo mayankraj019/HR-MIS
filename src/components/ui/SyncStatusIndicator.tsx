@@ -24,39 +24,39 @@ export function SyncStatusIndicator({
   const configs = {
     SYNCED: {
       label: "All synced",
-      icon: <Check className="w-3.5 h-3.5 text-emerald-600" />,
-      dotClass: "bg-emerald-500",
-      pillClass: "text-slate-600 bg-slate-50 border-slate-200",
+      icon: <Check className="w-3.5 h-3.5 text-[#15803D]" />,
+      dotClass: "bg-[#15803D]",
+      pillClass: "text-[#15803D] bg-[#F0FDF4] border-[#BBF7D0]",
     },
     PENDING_SYNC: {
       label: `${pendingCount} pending sync`,
-      icon: <Cloud className="w-3.5 h-3.5 text-amber-600" />,
-      dotClass: "bg-amber-500",
-      pillClass: "text-amber-800 bg-amber-50 border-amber-200",
+      icon: <Cloud className="w-3.5 h-3.5 text-[#1D4ED8]" />,
+      dotClass: "bg-[#1D4ED8]",
+      pillClass: "text-[#1D4ED8] bg-[#EFF6FF] border-[#BFDBFE]",
     },
     SYNCING: {
       label: "Syncing...",
-      icon: <RefreshCw className="w-3.5 h-3.5 text-blue-600 animate-spin" />,
-      dotClass: "bg-blue-500",
-      pillClass: "text-blue-800 bg-blue-50 border-blue-200",
+      icon: <RefreshCw className="w-3.5 h-3.5 text-[#1D4ED8] animate-spin" />,
+      dotClass: "bg-[#1D4ED8]",
+      pillClass: "text-[#1D4ED8] bg-[#EFF6FF] border-[#BFDBFE]",
     },
     OFFLINE: {
       label: "Offline Mode",
-      icon: <CloudOff className="w-3.5 h-3.5 text-slate-500" />,
-      dotClass: "bg-slate-400",
-      pillClass: "text-slate-700 bg-slate-100 border-slate-300",
+      icon: <CloudOff className="w-3.5 h-3.5 text-[#64748B]" />,
+      dotClass: "bg-[#64748B]",
+      pillClass: "text-[#64748B] bg-[#F1F5F9] border-[#E2E8F0]",
     },
     CONFLICT: {
       label: "Sync conflict",
-      icon: <AlertCircle className="w-3.5 h-3.5 text-red-600" />,
-      dotClass: "bg-red-500",
-      pillClass: "text-red-800 bg-red-50 border-red-200",
+      icon: <AlertCircle className="w-3.5 h-3.5 text-[#B91C1C]" />,
+      dotClass: "bg-[#B91C1C]",
+      pillClass: "text-[#B91C1C] bg-[#FEF2F2] border-[#FECACA]",
     },
     FAILED: {
       label: "Sync failed",
-      icon: <AlertCircle className="w-3.5 h-3.5 text-red-600" />,
-      dotClass: "bg-red-500",
-      pillClass: "text-red-800 bg-red-50 border-red-200",
+      icon: <AlertCircle className="w-3.5 h-3.5 text-[#B91C1C]" />,
+      dotClass: "bg-[#B91C1C]",
+      pillClass: "text-[#B91C1C] bg-[#FEF2F2] border-[#FECACA]",
     },
   };
 
@@ -66,24 +66,24 @@ export function SyncStatusIndicator({
     return (
       <div
         className={cn(
-          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border select-none transition-colors",
+          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border select-none transition-colors",
           current.pillClass
         )}
         title={lastSyncedAt ? `Last synced: ${lastSyncedAt.toLocaleTimeString()}` : undefined}
       >
-        <span className={cn("w-1.5 h-1.5 rounded-full shrink-0", current.dotClass)} />
+        <span className={cn("w-2 h-2 rounded-full shrink-0", current.dotClass)} />
         <span>{current.label}</span>
       </div>
     );
   }
 
   return (
-    <div className="w-full bg-slate-900 text-white px-4 py-2 flex flex-wrap items-center justify-between text-xs gap-3">
+    <div className="w-full bg-[#122F53] text-white px-4 py-2 flex flex-wrap items-center justify-between text-xs gap-3 shadow-sm border-b border-[#0D223D]">
       <div className="flex items-center gap-2">
         <span className={cn("w-2 h-2 rounded-full shrink-0", current.dotClass)} />
         <span className="font-semibold">{current.label}</span>
         {status === "OFFLINE" && (
-          <span className="text-slate-300 hidden sm:inline">
+          <span className="text-[#87CEEB] hidden sm:inline">
             — Transactions are safely queued in local device storage.
           </span>
         )}
@@ -96,9 +96,9 @@ export function SyncStatusIndicator({
             variant="secondary"
             onClick={onSyncTrigger}
             isLoading={status === "SYNCING"}
-            className="h-6 text-[11px] px-2 py-0 bg-slate-800 text-white border-slate-700 hover:bg-slate-700"
+            className="h-6 text-[11px] px-2.5 py-0 bg-white text-[#122F53] border-transparent hover:bg-[#EAF1F8] font-semibold"
           >
-            <RefreshCw className="w-3 h-3 mr-1" /> Sync Now
+            <RefreshCw className="w-3 h-3 mr-1 text-[#122F53]" /> Sync Now
           </Button>
         )}
       </div>

@@ -1,52 +1,57 @@
-import React from "react";
+import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
   helperText?: string;
   requiredIndicator?: boolean;
 }
 
-export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, label, error, helperText, requiredIndicator, id, disabled, ...props }, ref) => {
-    const textareaId = id || React.useId();
+const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
+  ({ className, label, error, helperText, requiredIndicator, id, ...props }, ref) => {
+    const generatedId = React.useId();
+    const textareaId = id || generatedId;
+    const isRequired = props.required || requiredIndicator;
 
-    return (
-      <div className="w-full flex flex-col gap-1.5 text-left">
-        {label && (
-          <label htmlFor={textareaId} className="text-xs font-semibold text-slate-700 flex items-center gap-1">
-            {label}
-            {requiredIndicator && <span className="text-red-500 font-bold">*</span>}
-          </label>
+    const textareaElement = (
+      <textarea
+        id={textareaId}
+        className={cn(
+          "flex min-h-[80px] w-full rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#122F53] shadow-sm placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#122F53] focus-visible:border-transparent disabled:cursor-not-allowed disabled:opacity-50",
+          error && "border-[#B91C1C] focus-visible:ring-[#B91C1C]",
+          className
         )}
-        <textarea
-          ref={ref}
-          id={textareaId}
-          disabled={disabled}
-          aria-invalid={!!error}
-          aria-describedby={error ? `${textareaId}-error` : helperText ? `${textareaId}-help` : undefined}
-          className={cn(
-            "w-full px-3 py-2 text-sm bg-white text-slate-900 border rounded-md transition-colors",
-            "placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-transparent",
-            "disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed resize-y",
-            error ? "border-red-500 focus-visible:ring-red-500" : "border-slate-200 hover:border-slate-300",
-            className
-          )}
-          {...props}
-        />
-        {error ? (
-          <p id={`${textareaId}-error`} className="text-xs text-red-600 font-medium">
-            {error}
-          </p>
-        ) : helperText ? (
-          <p id={`${textareaId}-help`} className="text-xs text-slate-500">
-            {helperText}
-          </p>
-        ) : null}
-      </div>
+        ref={ref}
+        {...props}
+      />
     );
+
+    if (label || error || helperText) {
+      return (
+        <div className="w-full space-y-1.5">
+          {label && (
+            <label
+              htmlFor={textareaId}
+              className="text-sm font-medium text-[#122F53] flex items-center gap-1"
+            >
+              {label}
+              {isRequired && <span className="text-[#B91C1C]">*</span>}
+            </label>
+          )}
+          {textareaElement}
+          {error && <p className="text-xs text-[#B91C1C] font-medium">{error}</p>}
+          {!error && helperText && (
+            <p className="text-xs text-[#64748B]">{helperText}</p>
+          )}
+        </div>
+      );
+    }
+
+    return textareaElement;
   }
 );
-
 Textarea.displayName = "Textarea";
+
+export { Textarea };

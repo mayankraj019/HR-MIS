@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { Camera, Upload, X, Check, Image as ImageIcon } from "lucide-react";
+import { Camera, X, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
@@ -69,10 +69,10 @@ export function PhotoUploadCapture({
 
   return (
     <div className={cn("w-full flex flex-col gap-1.5 text-left", className)}>
-      <label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
-        <Camera className="w-3.5 h-3.5 text-slate-500" />
+      <label className="text-xs font-semibold text-[#122F53] flex items-center gap-1.5">
+        <Camera className="w-3.5 h-3.5 text-[#122F53]" />
         {label}
-        {required && <span className="text-red-500 font-bold">*</span>}
+        {required && <span className="text-[#B91C1C] font-bold">*</span>}
       </label>
 
       <input
@@ -85,9 +85,9 @@ export function PhotoUploadCapture({
       />
 
       {previewUrl ? (
-        <div className="p-3 bg-white border border-slate-200 rounded-md flex items-center justify-between gap-3 shadow-subtle">
+        <div className="p-3 bg-white border border-[#E2E8F0] rounded-xl flex items-center justify-between gap-3 shadow-subtle hover:border-[#87CEEB] transition-colors">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-12 h-12 rounded border border-slate-200 overflow-hidden shrink-0 bg-slate-100 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-lg border border-[#E2E8F0] overflow-hidden shrink-0 bg-[#EAF1F8] flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={previewUrl}
@@ -96,13 +96,13 @@ export function PhotoUploadCapture({
               />
             </div>
             <div className="overflow-hidden">
-              <p className="text-xs font-medium text-slate-900 truncate max-w-[200px] sm:max-w-xs">
+              <p className="text-xs font-medium text-[#122F53] truncate max-w-[200px] sm:max-w-xs">
                 {fileMeta?.name}
               </p>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-[11px] text-slate-500">{fileMeta?.sizeKb} KB</span>
-                <span className="inline-flex items-center text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
-                  <Check className="w-2.5 h-2.5 mr-0.5" /> Validated
+                <span className="text-[11px] text-[#64748B]">{fileMeta?.sizeKb} KB</span>
+                <span className="inline-flex items-center text-[10px] font-semibold text-[#15803D] bg-[#F0FDF4] px-2 py-0.5 rounded-full border border-[#BBF7D0]">
+                  <Check className="w-2.5 h-2.5 mr-0.5" /> Attached
                 </span>
               </div>
             </div>
@@ -113,7 +113,7 @@ export function PhotoUploadCapture({
             variant="ghost"
             size="sm"
             onClick={handleRemove}
-            className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8 px-2"
+            className="text-[#B91C1C] hover:text-[#991B1B] hover:bg-[#FEF2F2] h-8 px-2"
           >
             <X className="w-4 h-4 mr-1" /> Remove
           </Button>
@@ -122,23 +122,23 @@ export function PhotoUploadCapture({
         <div
           onClick={() => fileInputRef.current?.click()}
           className={cn(
-            "p-4 border-2 border-dashed border-slate-200 rounded-md bg-slate-50/50 hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer text-center",
-            error && "border-red-300 bg-red-50/20"
+            "p-5 border-2 border-dashed border-[#E2E8F0] rounded-xl bg-[#EAF1F8]/30 hover:bg-[#EAF1F8]/70 hover:border-[#87CEEB] transition-all cursor-pointer text-center group",
+            error && "border-[#FECACA] bg-[#FEF2F2]/40"
           )}
         >
           <div className="flex flex-col items-center justify-center gap-1.5">
-            <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
-              <Camera className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-full bg-[#EAF1F8] border border-[#E2E8F0] flex items-center justify-center text-[#122F53] group-hover:scale-105 transition-transform shadow-subtle">
+              <Camera className="w-5 h-5 text-[#122F53]" />
             </div>
-            <div className="text-xs text-slate-700">
-              <span className="font-semibold text-slate-900">Take a photo</span> or choose file from device
+            <div className="text-xs text-[#64748B] mt-1">
+              <span className="font-semibold text-[#122F53] group-hover:underline">Take a photo</span> or choose file from device
             </div>
-            <p className="text-[11px] text-slate-400">{helperText}</p>
+            <p className="text-[11px] text-[#64748B]">{helperText}</p>
           </div>
         </div>
       )}
 
-      {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
+      {error && <p className="text-xs text-[#B91C1C] font-medium">{error}</p>}
     </div>
   );
 }

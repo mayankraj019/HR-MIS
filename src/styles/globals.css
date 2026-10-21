@@ -3,19 +3,42 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #f8fafc;
-  --surface: #ffffff;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --background: #f8fafc;
+  --foreground: #122f53;
+  --card: #ffffff;
+  --card-foreground: #122f53;
+  --popover: #ffffff;
+  --popover-foreground: #122f53;
+  --primary: #122f53;
+  --primary-hover: #122f53;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf1f8;
+  --secondary-foreground: #122f53;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #eaf1f8;
+  --accent-foreground: #122f53;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --info: #1d4ed8;
+  --info-foreground: #ffffff;
   --border: #e2e8f0;
-  --focus-ring: #2563eb;
+  --input: #e2e8f0;
+  --ring: #122f53;
+  --radius: 0.5rem;
+  --surface-blue: #eaf1f8;
+  --sky-light: #87cefa;
+  --sky-alt: #87ceeb;
 }
 
 /* Base Body Styles */
 body {
-  background-color: var(--canvas);
-  color: var(--text-primary);
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -26,7 +49,7 @@ body {
 
 /* Accessible Focus States */
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 

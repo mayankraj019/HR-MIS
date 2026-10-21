@@ -2,7 +2,7 @@
 
 **Project:** Swayamshree Project (SSP 2.0)  
 **Organization:** BAIF Livelihoods (Gujarat) / BAIF Development Research Foundation  
-**Developer:** Mayank Raj (SDE Intern / Developer)  
+**Developer:** Mayank Raj (Developer)  
 **Tech Stack:** Next.js 14+ (TypeScript), Capacitor 6+, Supabase (PostgreSQL 16+, GoTrue Auth, Storage, Edge Functions), Vercel  
 
 ---
