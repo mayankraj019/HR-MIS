@@ -1,0 +1,58 @@
+Full Name: Mayank Raj
+Educational Qualifications: Final -Year B.Tech in Computer Science and Engineering (CSE), MIT World Peace University (MIT-WPU), Pune.
+Current CGPA : 8.1412th HSC : 71.2%10th SSC : 88.8%
+MHT CET : 99.9528%ILEEmail ID : mayankrafiganj19@gmail.comContact No. : 9771919191Address : Warje, Pune(411058)
+Current Role at BAIF: Software Development Engineering (SDE) Intern
+Professional Experience:
+BAIF Development Research Foundation (Current): Driving the end-to-end development of internal platforms. Successfully built a centralized intranet portal, and currently architecting the organizational Learning Management System (LMS).
+GOOGLE(Current): Campus Ambassador for the google. GID: 9833
+Product Development & Entrepreneurship: Hands on experience of 2 years.Built and launched Plannora, an AI-powered travel planning platform, generating 10,000+ personalized travel plans. Engineered full-stack solutions integrating Gemini AI, Next.js, and Supabase to automate itinerary generation, personalize travel recommendations, and streamline trip planning and also worked on multiple real world projects.
+Following our recent meeting, here is the updated proposal and cost breakdown for the app development, encompassing the HR MIS project. This outlines the payment terms, maintenance structure, travel arrangements, and timeline expectations.
+1. Project Cost & Payment Milestones
+Base Development Cost (One-Time)
+Project | Base Cost
+Project
+Base Cost
+HR MIS | 40,000
+HR MIS
+40,000
+(Note: This costing is strictly for the pages and features discussed in our meeting. If additional pages or functionalities are added to the scope, the cost will increase accordingly).
+Pricing for Additional Features & Pages:
+If new features or screens are requested beyond the initially agreed scope, the pricing will be based on the time or complexity required to build them. The final amount for any additions will be decided at that point. Any extra features or pages added to the project scope will also adjust the delivery timeline accordingly.
+Payment Milestones:
+To keep the workflow structured, the combined ₹40,000 development fee is split into the following milestones:
+Milestone | Payment | Amount
+Milestone
+Payment
+Amount
+Advance | 40% | ₹16,000
+Advance
+40%
+₹16,000
+Mid-way | 30% | ₹12,000
+Mid-way
+30%
+₹12,000
+Completion | 30% | ₹12,000
+Completion
+30%
+₹12,000
+2. What the End-to-End Build Covers
+UI/UX Design: Clean screen flows and layouts for the agreed-upon scope across HR MIS application.
+Frontend Development: Responsive app interface for mobile/web.
+Backend & Database: User authentication, database setup, and core APIs.
+Testing & Deployment: Quality checks, hosting setup, and pushing the apps live.
+(Please note: Third-party recurring costs such as domain purchase, hosting plans, or developer accounts are to be paid directly by the client).
+3. Post-Deployment Testing, Maintenance & Support
+Complimentary 15-Day Testing Period
+Immediately following live deployment, there will be a free 15-day testing period HR MIS project to ensure everything functions flawlessly in the live environment before regular maintenance billing begins.
+4. On-Site Visits & Travel Arrangements
+Development Phase: During the active development phase (up until deployment), I will be available to travel to Gujarat 1 to 2 times a month, depending on project requirements. Since I will be managing my ongoing internship alongside this project, visits will need to be planned in advance.
+Travel Expenses: All expenses related to these visits—including travel, accommodation, and any internal transit—must be completely covered and taken care of by the client.
+Post-Deployment: Once the app is live, I will no longer travel on-site. All support and maintenance will be handled virtually as outlined above.
+5. Timeline & Delivery Commitment
+I am 100% committed to these projects and will put in my absolute best effort to deliver the apps within our agreed-upon timeline. However, software development can occasionally encounter unforeseen technical challenges, or delays may occur if there are slow feedback cycles or changes to the initial scope. In the event that an extension is necessary to maintain the quality of the apps, I will communicate this to you transparently and well in advance so we can adjust the schedule smoothly.
+6. Ownership, Cancellation & Portfolio Rights
+Code Ownership: The source code and intellectual property of the applications will remain with me during development and will be fully transferred to the client only after the 100% full and final payment has been cleared.
+Cancellation Policy: Either party may cancel the project by providing a 7-day prior written notice. In the event of cancellation, you will be billed only for the work completed up to that date. Please note that the initial 40% advance payment is non-refundable.
+Portfolio Usage: I request permission to include the final deployed project in my professional portfolio as a case study. Please be assured that no source code, confidential business data, or intellectual property will be showcased—only screenshots or links to the final, public-facing application will be used to demonstrate my work.

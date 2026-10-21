@@ -1,0 +1,1037 @@
+
+--- Page 1 ---
+HR MIS
+COMPLETE APPLICATION
+BLUEPRINT
+Web Application + Mobile Application | Product Flow, Architecture,
+Data Model & Build Roadmap
+Purpose
+A practical implementation guide for building the HR Management
+Information System from scratch, based on the company-provided
+Annexure–I feature matrix.
+
+--- Page 2 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 2
+Prepared for: Product owner, BAIF stakeholders, developer /
+vibe-coding team
+Version: 1.0 | Date: 14 October 2026 | Status: Draft for review
+Important: This blueprint combines features visible in the company matrix with recommended engineering decisions.
+Confirm all approval rules, reporting hierarchies, data retention, offline scope, and hosting/security requirements with the
+company before treating this as a final baseline.
+
+--- Page 3 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 3
+How to use this blueprint
+Use this document as the shared reference for product decisions, prompting an AI coding assistant, sprint planning, and
+developer handover.
+Part
+What it covers
+Product vision & scope
+Users, objectives, modules and scope boundaries
+End-to-end flows
+Sign-in, employee setup, attendance, field activity, leave, tour, performance, approvals and reports
+System design
+Recommended stack, architecture, deployment and security
+Data & API design
+Core entities, relationships, API conventions and offline synchronisation
+UX & application map
+Web navigation, mobile navigation and role-based dashboards
+Build roadmap
+Phases, acceptance criteria, testing, deployment and AI-assisted development workflow
+Decisions to confirm
+Questions to settle with business stakeholders before production
+Executive summary
+HR MIS is a role-based human-resources and field-operations platform. It should provide one trusted employee master
+record, mobile-first field data capture, configurable approval workflows, secure document management, compliance
+monitoring, and reports generated from submitted records rather than re-entered manually.
+Recommended delivery approach: build a shared backend and database, a responsive web application for
+HR/managers/administrators, and a mobile application for employees and field teams. Both clients use the same
+authenticated APIs and business rules. Mobile offline capability is a first-class requirement for selected field forms, not an
+afterthought.
+The company matrix defines 16 major feature areas. The proposed architecture below is a practical baseline, not a mandate:
+confirm the company’s preferred hosting, identity provider, technology restrictions and support capacity before committing to
+the stack.
+Primary outcomes
+●
+Create and maintain employee profiles and organisational/project assignments.
+●
+Record attendance and field activities with GPS and photo evidence where required.
+●
+Support leave, tour, work plan, task, training and performance workflows.
+●
+Track mandatory submissions and generate employee-, project-, geography- and period-based reports.
+●
+Apply role-based access and keep an audit trail for sensitive or consequential actions.
+●
+Allow selected mobile forms to work offline and synchronise safely when connectivity returns.
+
+--- Page 4 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 4
+1. Product vision, users and scope
+1.1 Product goals
+●
+Single source of truth for employee, role, project/programme and geographic assignment data.
+●
+Reduce duplicate entry by deriving reports from submitted operational records.
+●
+Make field work traceable through timestamps, locations, optional/required photos and approvals.
+●
+Make HR processes transparent with status, comments, reminders and audit history.
+●
+Give management consistent views across employee, team, project, district, block and date range.
+1.2 User roles (proposed)
+ Role
+Typical access
+Employee / Field Staff
+Own profile (limited), attendance, field visit, daily activity, tour, leave, work plan, tasks, training, self-assessment and
+own reports.
+Reporting Manager
+Team records, approvals, task assignment, review comments, team reports and escalation within assigned scope.
+HR Administrator
+Employee master, joining/exit, leave configuration, training, documents, compliance and HR reports.
+Project / Programme Manager
+Records and reports limited to assigned projects/programmes; review operational submissions where configured.
+District / Block Coordinator
+Geography-scoped oversight and reports, according to assigned access.
+Senior Management
+Read-only dashboards and reports across authorised organisational scope.
+System Administrator
+User provisioning, roles, configuration and technical administration; business data access should be minimised and
+audited.
+Access must be enforced by the backend on every request. Hiding a menu item in the user interface is not security.
+1.3 Scope inventory from the supplied matrix
+ #
+Feature area
+Key forms / capabilities
+1
+Profile Entry
+Employee Master; Employee Profile Form
+2
+Attendance
+GPS-based Check-in / Check-out; attendance type and time
+3
+Activities
+Field Visit Form; Daily Activity Reporting Form; Tour Plan; Tour Report
+4
+Leave
+Leave Application; Leave Balance Regularisation / Cancellation
+5
+Training
+Training Need / Nomination; Training Participation Record
+6
+Performance
+KRA Setting; KRA Achievement / Review
+7
+Work Planning
+Weekly / Monthly Work Plan; Task Assignment / Tracking
+8
+Programme Linkage
+Employee–Project/Programme Mapping; Beneficiary / SHG / FPO / Institution Mapping
+9
+Meetings
+External / Convergence Meeting; Internal Meeting & Action Points
+10
+Employee HR
+Self-Assessment Form
+11
+HR Documents
+Employee Document Upload with permission-based access
+12
+Joining / Onboarding
+Joining Checklist, required documents, induction and assignment
+13
+Exit Management
+Resignation / Exit Form, notice, handover, clearance and closure
+14
+HR Compliance
+Mandatory submission tracking, pending items and reminders
+15
+Reports
+Activity, attendance, leave, tour, training, performance reports; HR MIS export
+16
+User Management
+Role & Permission; Audit Trail / System Activity Log
+
+--- Page 5 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 5
+2. Core product and engineering principles
+2.1 Product rules
+●
+Employee Master is the source of truth for employee identity, reporting manager, department, project/programme, district,
+block, joining date, employment type and qualification/contact details.
+●
+Every operational record should link to the employee and, where applicable, the project/programme, district, block and
+reporting manager.
+●
+Approval states must be explicit: Draft → Submitted → Pending Review → Approved / Rejected / Returned for Correction
+→ Resubmitted, where relevant.
+●
+Rejected or returned records retain comments and history; they should not silently disappear or be overwritten.
+●
+Reports are derived from approved/submitted records and use consistent definitions for dates, working days, attendance
+and leave.
+●
+All dates/times should be stored consistently (UTC in backend where appropriate) and displayed in the configured
+organisation time zone.
+●
+Use soft deactivation for employee/user lifecycle where historical records must remain reportable.
+2.2 Suggested non-functional targets
+ Area
+Baseline target / rule
+Security
+HTTPS; strong authentication; server-side RBAC and scope checks; secure file access; secrets stored outside source
+code.
+Auditability
+Log login/security events and create/update/submit/approve/reject/export actions on important records.
+Performance
+Common list and dashboard requests should feel responsive; paginate large datasets and index common filters.
+Availability
+Set an agreed uptime target with the business and hosting provider; define backup and recovery objectives.
+Accessibility
+Responsive layouts, keyboard support for web, readable contrast and clear validation messages.
+Reliability
+Idempotent sync and submission endpoints; transactions for consequential operations; automated backups.
+Maintainability
+Separate UI, business rules, persistence and integrations; automated tests and environment-specific configuration.
+Privacy
+Collect only needed GPS/photo data; explain when capture occurs; apply retention and access policies approved by the
+company.
+2.3 Recommended decisions vs. mandatory requirements
+The feature matrix is the authoritative scope source. The technology stack, exact approval hierarchy, UI layout, database
+table structure and operational targets below are recommendations that should be validated before implementation.
+
+--- Page 6 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 6
+3. End-to-end application flows
+3.1 Common login and navigation flow
+Open web/mobile app → sign in → backend validates credentials/token → load user role, assigned geography/projects and
+permissions → show role-specific dashboard → user selects module → backend checks access and record scope → perform
+action → save record and audit event → refresh status/notifications.
+3.2 Employee onboarding and master-data flow
+1
+HR creates an employee record with a unique employee ID and required profile details.
+2
+Select department, reporting manager, project/programme, district/block, employment type and joining date from controlled
+master data.
+3
+Attach required documents and complete joining checklist/induction steps.
+4
+System validates required fields and duplicate employee identifiers; HR submits/activates the profile.
+5
+On activation, permissions and applicable forms are linked to the employee’s role and assignment.
+6
+Changes to manager, project or geography are versioned/audited and should not rewrite historical records unexpectedly.
+3.3 Attendance flow
+1
+Employee opens Attendance on mobile and chooses the attendance type (for example, office or field, as agreed).
+2
+App checks permission and obtains GPS location only for a configured attendance action; show capture status and
+accuracy where available.
+3
+Employee checks in; backend records employee, server timestamp, client timestamp, coordinates/accuracy and
+device/sync metadata.
+4
+Employee checks out; backend validates an open attendance session and calculates duration using approved business
+rules.
+5
+If offline, save an encrypted/local pending record and show it as Pending Sync; sync later with a unique operation ID.
+6
+Manager/HR reviews exceptions or regularisation requests; approved data feeds attendance reports.
+3.4 Field visit and daily activity flow
+1
+Employee selects Field Visit or Daily Activity and sees project/geography values filtered by their assignment.
+2
+Complete date, location/village, purpose, activity, beneficiary/institution/persons met, duration and outcome fields as
+applicable.
+3
+Capture GPS and photos only where the form’s configuration requires them; store photo metadata and access controls.
+4
+Save draft, then submit; the record is linked to employee and relevant project/geography.
+5
+Manager reviews, approves or returns with comments; activity reports are generated from the saved record.
+3.5 Tour plan and tour report
+1
+Employee creates a tour plan with purpose, destination, dates, duration and planned activities.
+2
+Submit to reporting manager; manager approves, rejects or returns for correction.
+3
+After travel, employee completes a tour report with actual places, activities, outcomes and applicable expenses.
+4
+System links the report to the approved plan and flags missing or inconsistent details for review.
+
+--- Page 7 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 7
+3.6 Leave and regularisation flow
+1
+Employee selects leave type, dates, duration and reason; system checks required fields and configured balance rules.
+2
+Submit request to the configured approver(s); leave balance is reserved or adjusted according to an agreed policy.
+3
+Approver approves, rejects or returns the request with a reason; employee receives status notification.
+4
+Approved leave updates leave history, balances and reports; cancellation/regularisation creates a traceable transaction
+rather than deleting history.
+3.7 Work plan, tasks and performance flow
+1
+Employee submits weekly/monthly work plan with activities, targets, location, timeline and expected outputs.
+2
+Manager reviews/approves where required and may assign tasks with priority, due date and expected output.
+3
+Employee updates task status and progress; manager monitors completion and overdue tasks.
+4
+HR/manager assigns KRAs linked to role, project/programme, measurable target and review period.
+5
+Employee records periodic achievements; manager reviews and records scores/comments; self-assessment is submitted
+as a related review input.
+3.8 Training, meetings and action points
+1
+Capture training needs/nominations, organiser, topic, dates, duration, location and recommendation/approval.
+2
+Record participation, completion status and certificate/document evidence; generate employee training history.
+3
+Record external or internal meeting date, location, participants, purpose, agenda, decisions and outcomes.
+4
+Create action points with responsible employee, due date and closure status; overdue items appear in follow-up views.
+3.9 Compliance, reports and export
+1
+Compliance rules define required submissions by role, period, project or geography.
+2
+A scheduled or on-demand check identifies missing, late or returned submissions and sends reminders to authorised users.
+3
+Report pages apply role-scoped filters such as date range, employee, project, district, block and status.
+4
+Generate reports from saved records; support approved download formats (Excel/PDF) and record exports in the audit trail.
+5
+Export only data the requesting user is authorised to see; large exports should be queued and expire after a defined period.
+3.10 Joining and exit lifecycle
+Joining: HR creates onboarding checklist → collects documents → confirms induction and role/project mapping → activates
+employee access. Exit: capture resignation/exit details → notice period → handover and asset return →
+departmental/financial/administrative clearance → exit interview → disable access at the approved effective time → retain
+records according to company policy.
+3.11 Shared status model
+ Status
+Meaning
+Draft
+Editable by creator; not yet in approval queue.
+Submitted / Pending
+Sent for review; edit restrictions apply unless returned.
+Approved
+Accepted and included in applicable reports/calculations.
+Rejected
+Not accepted; reason and decision history retained.
+Returned for Correction
+Creator must revise and resubmit; prior version/history remains available.
+Cancelled / Withdrawn
+Cancelled under policy, with reason and audit event.
+Pending Sync
+Mobile-only local state; server has not confirmed receipt.
+Sync Conflict
+Server and local changes need a defined resolution path.
+
+--- Page 8 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 8
+4. Recommended system architecture
+4.1 High-level architecture
+ Layer
+Recommended component
+Responsibilities
+Web client
+Next.js + TypeScript
+Responsive HR/manager/admin portal, dashboards, forms, reporting, role-aware
+navigation.
+Mobile client
+Flutter
+Android/iOS field app, camera/GPS permissions, local database, offline queue and
+sync.
+API / backend
+NestJS (Node.js) REST API
+Business rules, workflow engine, access checks, validation, reporting queries,
+notifications and integrations.
+Database
+PostgreSQL
+Relational source of truth, constraints, transactions, indexes, reporting views where
+useful.
+File storage
+S3-compatible object storage or
+approved cloud storage
+Employee documents, certificates and photo evidence; private buckets and expiring
+access URLs.
+Background jobs
+Queue/worker (add when needed)
+Reminders, scheduled compliance checks, exports, notification delivery and cleanup.
+Identity
+Managed identity or secure backend
+auth
+Login, password reset, session/token lifecycle, optional SSO/MFA based on policy.
+AI capability
+(optional)
+Google Gemini API via backend only
+Optional help assistant, report summaries or natural-language search after access
+controls and privacy review.
+Observability
+Central logs, error tracking, metrics
+and alerts
+Diagnose failures, monitor API health, audit operational events and measure sync
+failures.
+Why this approach: the web and mobile apps share one backend and one data model, while each client uses UI patterns
+suited to its users. Flutter is a practical single-codebase mobile choice; Next.js is suited to a data-heavy web portal. If the
+team’s existing skills strongly favour another stack, retain the architectural boundaries and change the technology
+deliberately.
+4.2 Request path
+Web / Mobile → HTTPS API → Authentication → Role + scope authorisation → Validation / business service → PostgreSQL
+transaction and/or private object storage → audit event → response. Background jobs process reminders and exports
+separately. The Gemini API, if used, is called from a backend service and never directly from a client with a secret API key.
+4.3 Environment separation
+ Environment
+Purpose
+Data rule
+Local development
+Individual development and rapid AI-assisted iteration
+Use synthetic/demo data; never commit secrets.
+Test / staging
+QA, stakeholder UAT, migration rehearsal and release
+verification
+Use masked or synthetic data wherever possible.
+Production
+Live business operations
+Restricted access, monitoring, backups, approved data
+handling and documented release/rollback.
+4.4 Core infrastructure safeguards
+●
+Use HTTPS everywhere and secure environment variables/secret manager for database, storage, email/SMS and Gemini
+credentials.
+●
+Use database migrations with review; never rely on manually editing production tables.
+●
+Enable automated backups and periodically test restoration.
+●
+Set upload size/type limits, malware scanning where available, and private-by-default document storage.
+●
+Use pagination, indexes and bounded report queries; add caching/queues only where measurements justify them.
+●
+Create a staging deployment and a rollback plan before the first production release.
+
+--- Page 9 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 9
+5. Data model and database design
+Use PostgreSQL as the system of record. Keep master data separate from transactional records; use foreign keys, unique
+constraints, timestamps, status fields and audit metadata. The list below is a logical model—final columns and retention rules
+should be confirmed during implementation.
+Entity / table
+Purpose and key relationships
+users
+Login identity, account status, authentication-provider identifier, last login; links to employee where
+applicable.
+roles / permissions / user_roles
+Role definitions and granular permissions; support multiple roles only if business policy requires it.
+employees
+Employee ID, name, designation, department, manager, joining date, employment type, contacts and status.
+projects / programmes
+Project/programme master, code, dates and status.
+geographies
+State/district/block/village hierarchy; controlled, reusable values.
+employee_assignments
+Effective-dated mapping of employee to project/programme, geography and reporting manager.
+attendance_records
+Check-in/out, type, timestamps, GPS coordinates/accuracy, source, sync key and exception status.
+field_visits / daily_activities
+Date, location, purpose, activity, participants/beneficiaries, duration, outcomes, employee and assignment
+references.
+tour_plans / tour_reports
+Planned dates/destination/activities and actual tour records, with link between plan and report.
+leave_types / leave_balances /
+leave_requests / leave_transactions
+Policy configuration, balance snapshots, requests, approvals, adjustments and immutable transaction history.
+work_plans / tasks / task_updates
+Plan periods, targets, task owner, priority, due date, status and progress history.
+kra_definitions / employee_kras /
+kra_reviews
+KRA catalogue, assigned targets, review period, achievement, score and manager comments.
+training_needs / training_events /
+training_participation
+Nominations, event details, participation, completion and certificate references.
+meetings / meeting_participants /
+action_points
+Meeting details, attendees, decisions, owners, due dates and closure.
+employee_documents
+Private file metadata, category, storage key, uploader, visibility, expiry and version.
+onboarding_checklists / exit_cases /
+clearances
+Joining steps and exit workflow/clearance tracking.
+compliance_rules / compliance_items
+Required submissions, period, applicability, due date, completion and reminder state.
+approvals / approval_steps /
+approval_events
+Approver, sequence, decision, comments, timestamps, delegation and status history.
+notifications
+In-app/email/push notification metadata, delivery status and read state.
+audit_logs
+Actor, action, entity type/id, timestamp, request ID and appropriate before/after metadata.
+sync_operations / idempotency_keys
+Unique client operation IDs, receipt status and conflict metadata for offline writes.
+5.1 Data integrity rules
+●
+Employee ID and other business identifiers must be unique within the agreed scope.
+●
+Use foreign keys for employee, project, geography and approval references.
+●
+Store critical timestamps and actor IDs for create/update/submit/approve/reject events.
+●
+Use transactions for operations that update related records, such as leave approval and balance movement.
+●
+Use effective dates for assignment changes where historical reports must reflect the assignment at the time of an event.
+●
+Avoid storing GPS coordinates or sensitive personal data unless required for a defined business purpose.
+
+--- Page 10 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 10
+5.2 Simplified relationship map
+ Employee → employee assignments → projects/programmes + geography + manager
+Employee → attendance / activities / tours / leave / work plans / tasks / KRAs / training / meetings / documents
+Transactional record → approval workflow → approval events + audit log
+All submitted records → reporting queries and compliance checks
+Mobile local store → sync operation queue → API → PostgreSQL
+
+--- Page 11 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 11
+6. API, workflows and UI design
+6.1 API conventions
+●
+Use versioned REST routes such as /api/v1/employees and /api/v1/attendance.
+●
+Return consistent JSON responses with stable error codes, field-level validation errors and a request/correlation ID.
+●
+Use pagination and sorting for list endpoints; allow only whitelisted filters/sort fields.
+●
+Use server-side authorization for every read, write, approval, export and file access request.
+●
+Use idempotency keys for mobile submissions and other retry-prone operations.
+●
+Document endpoints with OpenAPI/Swagger and generate typed clients where useful.
+Example route
+Purpose
+POST /api/v1/auth/login
+Authenticate user (if not delegated to a managed identity provider).
+GET /api/v1/me
+Return current user, roles, assigned scope and feature permissions.
+GET /api/v1/employees
+List employees within authorised scope, with pagination and filters.
+POST /api/v1/attendance/check-in
+Create a check-in with idempotency key and capture metadata.
+POST /api/v1/attendance/check-out
+Close an open attendance session after validation.
+POST /api/v1/leave-requests
+Create and submit a leave request according to workflow rules.
+POST /api/v1/records/{id}/submit
+Submit a supported draft record for approval.
+POST /api/v1/approvals/{id}/decision
+Approve, reject or return a record with comments.
+GET /api/v1/reports/attendance
+Return a role-scoped report dataset or export job.
+POST /api/v1/sync/batch
+Upload queued offline operations and return per-operation results.
+These are illustrative route names, not an already implemented API contract.
+6.2 Web navigation map
+ Navigation group
+Pages
+Dashboard
+Role-specific KPIs, pending approvals, overdue tasks, compliance alerts and recent activity.
+People
+Employee list/detail, onboarding, exit management, assignments, documents.
+Operations
+Attendance, field visits, daily activities, tour plans/reports, work plans, tasks, meetings.
+HR workflows
+Leave requests/balances, training needs/participation, KRAs/reviews, self-assessment.
+Monitoring
+Compliance tracker, approvals inbox, notifications, audit trail.
+Reports & exports
+Attendance, activity, leave, tour, training, performance and configurable HR MIS export.
+Administration
+Users, roles/permissions, master data, workflow settings and system configuration.
+6.3 Mobile navigation map
+●
+Home: today’s attendance state, assigned tasks, pending submissions, quick actions and sync status.
+●
+Attendance: check-in/out, location capture state, attendance history and exception/regularisation request.
+●
+Activities: field visit, daily activity, tour report and meeting forms.
+●
+My Work: work plans, tasks, due dates and progress updates.
+●
+My HR: leave, training, KRA/self-assessment and documents as enabled.
+●
+Inbox: approvals/returned records if the user has approval authority.
+
+--- Page 12 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 12
+●
+Sync & settings: pending uploads, last successful sync, retry, storage and sign-out.
+6.4 Form design standards
+●
+Mark required fields and explain validation errors next to the relevant field.
+●
+Use searchable, dependent dropdowns for project/programme, district, block and other master data.
+●
+Support save draft where practical; confirm before discarding unsaved changes.
+●
+Show record status, approver, comments, timestamps and next action clearly.
+●
+Use accessible date/time controls, keyboard support on web and touch-friendly controls on mobile.
+●
+For GPS/photo forms, explain why permission is requested and what happens if permission is unavailable.
+
+--- Page 13 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 13
+7. Mobile offline, GPS, photos and synchronisation
+The company matrix flags offline support for field-critical forms, including attendance, field visits and daily activities. The exact
+offline scope must be agreed with BAIF/company stakeholders. Offline support is not just saving a form locally: it requires
+reliable retries, duplicate protection, conflict handling and clear user feedback.
+7.1 Offline strategy
+1
+Cache only necessary reference data (employee context, assigned projects/geographies, form definitions and permitted
+dropdown values) with a freshness timestamp.
+2
+Save supported drafts and submitted offline operations in a local mobile database such as SQLite, with local status and a
+unique client-generated operation ID.
+3
+When connectivity returns, send queued operations to the sync API in a safe order; retry transient errors with backoff.
+4
+Server validates permission, schema, assignment validity, duplicate/idempotency key and business rules; it returns
+success, validation failure or conflict per operation.
+5
+Mark local items Synced only after server confirmation. Never silently discard a failed item.
+6
+Provide a visible sync screen with Pending, Synced, Needs Attention and Conflict states.
+7.2 Conflict and duplicate handling
+●
+Attendance check-in/out must not duplicate when the user taps twice or retries after a timeout.
+●
+Use idempotency keys and server-generated IDs; retain client operation IDs for reconciliation.
+●
+Do not allow offline approval of sensitive transactions unless explicitly approved as a business requirement.
+●
+For a record changed on the server after local editing, show a conflict with enough information to resolve safely; do not
+blindly overwrite server data.
+●
+Define whether offline timestamps use device time, server receipt time or both, and how suspicious clock differences are
+handled.
+7.3 GPS and photo policy
+●
+Request GPS only for attendance and configured field activities; record coordinates, accuracy, capture time and source
+where appropriate.
+●
+Treat GPS as evidence, not guaranteed proof of presence; document acceptable accuracy and exception handling.
+●
+Capture photos only where supporting evidence is required; explain the purpose and restrict who can view them.
+●
+Compress images on-device where feasible; enforce file size/type limits and upload retries.
+●
+Store files in private object storage; use authorised short-lived links rather than public file URLs.
+●
+Agree retention, deletion, consent/notice and access rules with the company.
+7.4 Suggested sync statuses
+ Status
+Meaning / UI response
+Local Draft
+Saved on device, not yet submitted.
+Queued
+Ready for upload when network is available.
+Syncing
+Upload in progress; prevent duplicate submission.
+Synced
+Server acknowledged the operation and returned a record ID.
+Needs Attention
+Validation/business rule failed; show actionable message.
+Conflict
+Server/local versions diverged and need a deliberate resolution.
+
+--- Page 14 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 14
+8. Security, privacy and optional Gemini AI
+8.1 Security baseline
+●
+Authentication: use a reputable managed identity provider or implement secure authentication with reviewed
+password/session/token handling.
+●
+Authorisation: combine role-based access control (RBAC) with data-scope checks for project, geography, department and
+reporting hierarchy.
+●
+Least privilege: grant only the access needed for a role; review administrator privileges periodically.
+●
+Sensitive documents: private storage, server-side permission checks, expiring access links and download audit events.
+●
+Audit: log significant data changes, approvals, exports, role changes and access/security events; avoid logging passwords,
+tokens or unnecessary personal data.
+●
+Input safety: validate on the server, parameterise database queries, protect against common web vulnerabilities and
+rate-limit sensitive endpoints.
+●
+Secrets: keep database credentials and API keys out of mobile/web source code and version control.
+●
+Recovery: backups, restore tests, incident response contacts and a release rollback procedure.
+8.2 Using Google Gemini API (optional)
+Gemini can be added as an optional AI service, but the HR MIS must remain fully functional if the AI provider is unavailable.
+Use it only after the core workflows, access rules and data quality are stable.
+●
+Potential low-risk use cases: explain a report in plain language, draft a summary from records the user is authorised to
+access, suggest help text, or answer questions using approved documentation.
+●
+Call Gemini from the backend only. Never embed a secret Gemini API key in Flutter or browser code.
+●
+Apply the same access scope before assembling context for an AI request; do not let the model decide permissions.
+●
+Minimise or redact personal and sensitive employee information; confirm the organisation’s data-processing and retention
+requirements before sending any HR data to an external AI service.
+●
+Show users when content is AI-generated and require human verification for consequential HR decisions.
+●
+Do not use AI to approve/reject leave, rate performance, make employment decisions or infer sensitive traits without explicit
+governance and legal review.
+8.3 Suggested AI coding workflow with Antigravity
+1
+Keep this blueprint, the SRS, approved UI designs and API/data contracts in the project repository as the source of truth.
+2
+Ask the coding agent to implement one small vertical slice at a time, such as employee list → API → database → tests.
+3
+Require the agent to state changed files, assumptions, migration impact and tests run before accepting changes.
+4
+Review all authentication, authorisation, file upload, SQL, offline sync and approval logic manually; do not trust generated
+code without tests.
+5
+Use feature branches/commits, code review, linting, type checks and automated tests; never paste production secrets into
+prompts.
+6
+Build and test web and mobile separately, but share API contracts and business rules.
+
+--- Page 15 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 15
+9. Build roadmap from scratch
+Build in vertical slices: each phase should deliver a working path through UI, API, database and tests, rather than building all
+screens first and all backend code later.
+Phase
+Scope
+Exit criteria
+0. Discovery &
+baseline
+Confirm roles, reporting lines, workflows, master data, policies,
+report samples, offline scope, hosting and security requirements.
+Signed-off scope; open questions assigned; acceptance
+criteria approved.
+1. Foundation
+Repository, environments, CI, database migrations,
+authentication, roles/permissions, audit framework, master data
+and employee profile.
+User can sign in; HR can create/update employee;
+access restrictions and audit tests pass.
+2. Mobile shell &
+offline base
+Flutter navigation, local storage, sync queue, connectivity
+handling, API client and error states.
+A test form can be saved offline and synchronised once,
+without duplicates.
+3. Field operations
+Attendance, GPS, photo capture where required, field visits, daily
+activities and tour plan/report.
+Field user can submit online/offline; manager can review;
+records appear in reports.
+4. HR workflows
+Leave, balance adjustments, work plans, tasks, meetings, training
+and performance/KRAs.
+Each configured workflow has submission,
+approval/return/rejection and audit history.
+5. Documents &
+lifecycle
+Employee document upload, onboarding, exit, permission controls
+and retention behaviour.
+Restricted files are not accessible to unauthorised roles;
+lifecycle checklists work.
+6. Compliance &
+reports
+Compliance rules, reminders,
+activity/attendance/leave/tour/training/performance reports and
+exports.
+Numbers reconcile against agreed sample data; filters
+and export permissions are tested.
+7. UAT & hardening
+Accessibility, security checks, performance, offline edge cases,
+backup/restore, user acceptance and bug fixes.
+Business sign-off; no open critical/high defects;
+release/rollback checklist ready.
+8. Pilot & rollout
+Limited pilot, training, feedback, production monitoring, staged
+rollout and support process.
+Pilot issues triaged; owners trained; support and incident
+process active.
+9.1 Suggested first MVP
+For a useful first release, prioritise authentication and roles, employee master, assignments/master data, attendance, field
+visit/daily activity, manager approvals, a basic dashboard and the first essential reports. Add offline support for those critical
+field forms before pilot use. Expand leave, performance, training, documents, compliance and advanced exports in
+subsequent releases.
+Do not launch with a large set of untested forms. A smaller end-to-end workflow with correct permissions, auditability and
+sync is safer than many disconnected screens.
+9.2 Sprint planning pattern
+●
+Sprint planning: choose a small user outcome and define acceptance criteria before prompting the coding agent.
+●
+Implementation: database migration → API/service → tests → web/mobile UI → permissions → audit → documentation.
+●
+Review: run unit, integration and end-to-end tests; inspect diff; test with each relevant role.
+●
+Demo: use synthetic data and show both happy path and failure/permission path.
+●
+Release: deploy to staging, run regression tests, obtain sign-off, then release with rollback available.
+
+--- Page 16 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 16
+10. Testing and acceptance criteria
+10.1 Test layers
+ Test type
+What to cover
+Unit tests
+Validation, date/balance calculations, state transitions, permission helpers and report aggregation logic.
+API integration tests
+Database writes, transactions, authentication, authorisation, upload access and approval actions.
+Web UI tests
+Form validation, filters, pagination, status display, responsive layout and role-specific navigation.
+Mobile tests
+Permissions, camera/GPS behaviour, local persistence, airplane-mode workflows, retry and sync status.
+End-to-end tests
+Employee creation → attendance/activity submission → manager approval → report output.
+Security tests
+Cross-role access attempts, cross-project/geography data leakage, unsafe uploads, session expiry and export access.
+UAT
+Business users validate realistic cases and reconcile reports against approved sample calculations.
+Recovery tests
+Database restore, failed deployment rollback and handling of queued mobile submissions after outage.
+10.2 Minimum acceptance criteria
+●
+A user cannot read, edit, approve or export records outside their assigned permissions and data scope.
+●
+A submitted record has a traceable creator, timestamp, status and approval history.
+●
+A rejection/return includes a reason and the employee can see the next action.
+●
+Offline-enabled forms remain visible on the device until the server confirms sync.
+●
+Retrying a sync operation does not create duplicate attendance/activity records.
+●
+GPS/photo capture behaves according to each form’s configured policy and handles denied permissions gracefully.
+●
+Reports use agreed formulas and reconcile against stakeholder-approved test cases.
+●
+Exports enforce the same scope and permissions as on-screen reports.
+●
+Employee exit disables access at the approved point while retaining records according to policy.
+●
+A backup can be restored in a documented test.
+10.3 Sample UAT scenarios
+1
+HR creates an employee and assigns a manager, project, district and block; the employee signs in and sees the correct
+dashboard.
+2
+Field staff checks in online, checks out, and sees the session in an attendance report.
+3
+Field staff creates a daily activity offline, reconnects, synchronises once, and sees it in the manager’s review queue.
+4
+A manager attempts to access a record from an unassigned project and is denied.
+5
+An employee submits leave; the approver returns it with comments; employee corrects and resubmits; the final decision
+appears in history.
+6
+HR uploads a restricted document; an unauthorised employee cannot access the file even if they know its URL.
+7
+A report is filtered by period/project/district and its totals match the agreed sample spreadsheet.
+8
+A user exports data; the export includes only records within their permitted scope and the action is audited.
+
+--- Page 17 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 17
+11. Deployment, operations and support
+11.1 Release pipeline
+1
+Developer creates a branch and commits a small change.
+2
+Automated checks run: formatting/lint, type checking, unit tests, API integration tests and dependency/security checks
+where available.
+3
+Build and deploy to staging; apply reviewed database migrations.
+4
+Run smoke tests and role-based regression checks; verify logs and error monitoring.
+5
+Obtain stakeholder approval for business-impacting changes.
+6
+Deploy to production using a documented rollout strategy; monitor errors, latency, sync failures and user feedback.
+7
+If critical issues occur, roll back application release and follow the database migration recovery plan.
+11.2 Operational checklist
+●
+Named owner for production access and secrets; separate developer and administrator privileges.
+●
+Automated database and file-storage backups, retention and restoration test schedule.
+●
+Error monitoring, API health checks and alerting for repeated sync failures or job failures.
+●
+Documented process for creating/deactivating users, changing roles and handling employee exits.
+●
+Support channel, issue severity levels, response expectations and release notes.
+●
+Periodic review of access, stale accounts, exports, document permissions and audit-log retention.
+11.3 Key risks and mitigations
+ Risk
+Mitigation
+Unclear policies or approval hierarchy
+Run discovery workshops; represent rules as configuration where practical; obtain written sign-off.
+Offline duplicate/lost records
+Local durable queue, idempotency keys, server acknowledgements, sync status UI and device/network
+testing.
+Sensitive HR data exposure
+Backend scope checks, private storage, least privilege, security testing and audit monitoring.
+Reports disagree with existing
+spreadsheets
+Define formulas and sample outputs with business owners; create reconciliation UAT cases.
+AI-generated code has hidden defects
+Small changes, code review, tests, static analysis and manual security review.
+Scope expansion delays delivery
+Baseline MVP, prioritise by business value, change-control process and staged releases.
+Unclear GPS/photo expectations
+Specify form-by-form capture rules, accuracy, consent/notice, retention and exception handling.
+Vendor/hosting constraints
+Confirm approved cloud, data residency, backup and procurement constraints before selecting services.
+
+--- Page 18 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 18
+12. Decisions to confirm before development
+The company matrix defines feature areas and high-level flags, but some business rules cannot safely be inferred. Resolve
+these with the business owner and record the decisions in a versioned requirements log.
+Topic
+Questions to resolve
+Organisation & hierarchy
+What are the official department, designation, state/district/block/village and project/programme master lists? Can an
+employee have multiple active assignments?
+Approval hierarchy
+Who approves leave, tours, activities, work plans, training, KRAs and regularisation? Are multi-step approvals or
+delegation needed?
+Attendance
+Which attendance types exist? What defines late/absent/working day? Are geofences or GPS accuracy thresholds
+required? How are missed check-outs handled?
+Leave
+Leave types, accrual, carry-forward, holidays, half-days, negative balances, cancellation and regularisation policies?
+Offline
+Exactly which forms work offline? Can forms be edited after submission? How long can reference data be cached?
+What happens during conflicts?
+GPS & photos
+Which forms require GPS/photo? Is camera-only capture required? What accuracy, retention and privacy notice
+apply?
+Documents
+Allowed categories/types/sizes, expiry reminders, retention period, access levels and download restrictions?
+Reports
+Approved report samples, formula definitions, mandatory filters, grouping, export formats and who can export each
+dataset?
+Notifications
+Email, SMS, push or in-app? Which events trigger alerts, reminder schedule and escalation?
+Security & identity
+SSO/MFA requirement, password policy, account provisioning/deactivation and administrator access rules?
+Hosting & operations
+Approved cloud/region, data residency, uptime target, backup retention, RPO/RTO and support ownership?
+Gemini AI
+Is external AI permitted for HR data? Which use cases are approved? What redaction, consent and review
+requirements apply?
+Scale
+Expected employee count, concurrent users, photo/document volume, data retention and peak report sizes?
+12.1 Recommended pre-build workshops
+1
+Business process workshop: walk through each form and each approval path using real examples.
+2
+Master-data workshop: agree identifiers, dropdowns, assignment rules and effective dates.
+3
+Reporting workshop: validate sample reports, formulas, filters and export permissions.
+4
+Field/mobile workshop: test connectivity realities, GPS expectations, photo capture and offline conflict scenarios.
+5
+Security/IT workshop: approve hosting, authentication, backups, data privacy, monitoring and release process.
+
+--- Page 19 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 19
+13. Practical prompts for vibe coding
+Use prompts that give the coding agent bounded tasks, explicit constraints and verifiable completion criteria. Do not ask it to
+generate the entire production system in one prompt.
+Prompt A — repository and architecture
+ “Read the HR MIS blueprint and SRS in this repository. First inspect the existing project; do not
+overwrite files blindly. Propose a folder structure for a Next.js web client, Flutter mobile client,
+NestJS API and PostgreSQL migrations. List assumptions and risks. Do not implement features until the
+plan is approved.”
+Prompt B — vertical slice
+ “Implement the Employee Master list and create/edit flow as one vertical slice. Include database
+migration, server-side validation, RBAC and project/geography scope checks, audit events, API
+documentation, responsive web UI, loading/empty/error states, and unit/integration tests. Do not
+hard-code permissions in the UI. Report files changed and tests run.”
+Prompt C — offline form
+ “Implement offline save and synchronisation for the Daily Activity form. Use a durable local queue,
+unique client operation IDs, idempotent server handling, retry with backoff, and explicit
+Pending/Synced/Needs Attention/Conflict states. Test airplane mode, timeout-after-server-commit,
+duplicate retries, invalid payloads and conflict handling. Never discard unsynced user data silently.”
+Prompt D — security review
+ “Review this change for cross-role and cross-project data access, insecure file links, exposed secrets,
+unsafe input handling, missing audit events, and untested state transitions. Do not merely describe
+risks; provide specific fixes and tests. Do not change business rules without listing the proposed
+change.”
+Prompt E — release readiness
+ “Prepare a staging release checklist for this feature. Run available lint/type/test/build commands,
+identify migrations and rollback implications, list manual role-based tests, verify environment variables
+are documented without exposing values, and report any blocker. Do not deploy to production.”
+13.1 Project repository suggestion
+ hr-mis/
+■■■ apps/web/ (Next.js)
+■■■ apps/mobile/ (Flutter)
+■■■ services/api/ (NestJS)
+■■■ packages/api-contracts/ (OpenAPI/types, if shared tooling supports it)
+■■■ database/migrations/
+■■■ docs/ (blueprint, SRS, decisions, runbooks)
+■■■ infra/ (deployment configuration)
+■■■ README.md
+A monorepo is optional. If Flutter tooling or deployment practices make it cumbersome, keep mobile in a separate repository
+while preserving versioned API contracts and shared documentation.
+
+--- Page 20 ---
+HR MIS — Complete Application Blueprint | Draft v1.0
+Page 20
+Glossary
+ Term
+Meaning
+HR MIS
+Human Resources Management Information System.
+RBAC
+Role-based access control.
+KRA
+Key Result Area / assigned performance target, as defined by company policy.
+Idempotency
+A retry of the same operation does not create duplicate effects.
+Offline sync
+Transferring locally stored mobile operations to the server after connectivity returns.
+UAT
+User Acceptance Testing by business stakeholders.
+RPO / RTO
+Recovery Point Objective (acceptable data-loss window) / Recovery Time Objective (target restoration time).
+Final recommendation
+Treat the HR MIS as a secure workflow and reporting platform, not merely a collection of forms. Establish the Employee
+Master, permissions, approval engine, audit trail and data definitions first. Then deliver one complete field workflow end to
+end—including offline sync and reporting—before expanding to all remaining modules. Use Gemini only as an optional,
+backend-mediated feature after privacy and governance approval.

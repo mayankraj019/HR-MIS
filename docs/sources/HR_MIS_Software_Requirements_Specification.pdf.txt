@@ -1,0 +1,1451 @@
+
+--- Page 1 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 1
+SOFTWARE REQUIREMENTS
+SPECIFICATION
+HR MIS — Human Resources Management Information System
+Document purpose
+A consolidated Software Requirements Specification (SRS), proposed application flow, and high-level system design based on
+the four company-provided screenshots titled “HR MIS Technical Specifications & Feature Scope Matrix”.
+Document status
+Draft for stakeholder review
+Version
+1.0
+Date
+14 October 2026
+Source
+Company-provided requirements screenshots (Annexure–I)
+Audience
+Business owner, BAIF stakeholders, product team, developers, QA,
+infrastructure/security teams
+Important: This document distinguishes requirements visible in the supplied matrix from recommended design decisions and items
+that require confirmation. It should be baselined with the company before development starts.
+
+--- Page 2 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 2
+Document Control
+ Item
+Details
+Source material
+Four screenshots of Annexure–I: HR MIS Technical Specifications & Feature Scope Matrix.
+Scope
+Functional modules 1–16, workflows, reporting, security, offline/mobile requirements, proposed architecture,
+data model, acceptance criteria and open questions.
+Interpretation
+“Yes/No” feature flags are transcribed as shown where legible. Any additional behaviour in this SRS is labelled
+as a proposed design or a requirement to confirm.
+Approvals
+Business owner: __________________ Technical lead: __________________ Date: __________
+Contents
+  1. Executive Summary
+  2. Product Overview and Objectives
+  3. Stakeholders, User Classes and Access Model
+  4. Scope and Feature Inventory
+  5. End-to-End Application Flow
+  6. Functional Requirements
+  7. Business Rules and Workflow Requirements
+  8. Reporting and Export Requirements
+  9. Non-Functional Requirements
+  10. Proposed System Architecture
+  11. Data Model and Core Entities
+  12. API and Integration Design
+  13. UI/UX and Navigation Structure
+  14. Security, Privacy and Audit
+  15. Offline, GPS and Photo Capture
+  16. Testing and Acceptance Criteria
+  17. Delivery Plan and Complexity Notes
+  18. Risks, Assumptions and Open Questions
+  Appendix A. Requirement Traceability Matrix
+  Appendix B. Glossary
+ 
+--- Page 3 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 3
+1. Executive Summary
+The proposed HR MIS is a role-based web and/or mobile application to manage employee master data, attendance, field
+activities, tour plans and reports, leave, training, performance/KRAs, work planning, programme and beneficiary linkages,
+meetings, self-assessments, HR documents, onboarding, employee exit, compliance, reports/exports, role permissions and
+audit trails.
+The source matrix indicates that many forms require conditional logic and dependent dropdowns; GPS is especially relevant to
+attendance and field activity; photo capture is needed for selected evidence-driven forms; and offline entry with later
+synchronisation is important for field-critical forms. Reports should be generated from transactional records rather than requiring
+users to re-enter the same data.
+Recommended product direction
+  Single source of truth: employee profile and organisational/project mapping should feed all applicable forms and reports.
+  Workflow-driven: use explicit draft, submitted, approved/rejected, cancelled and closed states where relevant, with role-based
+ actions.
+ Mobile-first field experience: responsive mobile interface or mobile app, location/photo permissions, and a robust offline queue
+ for approved offline forms.
+ Governed data access: permission checks at both UI and API/data layers, scoped by role, project and geography.
+  Auditability: retain who changed what and when for key HR records, approvals and administrative actions.
+ 
+2. Product Overview and Objectives
+2.1 Product vision
+Provide a unified HR operations and field-work platform for employee lifecycle management, attendance, performance,
+activities, programme linkage, approvals and management reporting.
+2.2 Business objectives
+  Maintain accurate employee master records and connect employees to projects/programmes and geographic areas.
+  Record attendance and field activities with suitable time, location and evidence information.
+  Digitise approval workflows for leave, tour plans, work plans and other submissions.
+  Track goals/KRAs, achievements, training, tasks, meetings and self-assessments.
+  Support joining, document management, resignation/exit and compliance monitoring.
+  Provide reliable, filterable employee-wise, date-wise, project-wise and geography-wise reports and authorised data exports.
+  Reduce duplicate data entry and provide a reviewable audit history.
+ 
+2.3 Success measures (proposed)
+  Percentage of active employees with complete mandatory profile data.
+  Attendance and activity records synchronised successfully within the agreed service window.
+  Percentage of submissions processed within defined approval turnaround times.
+  Reduction in manual report preparation time and duplicate data entry.
+  Number of unauthorised access incidents; audit-log completeness for critical actions.
+  Report accuracy reconciled against approved source records.
+ 
+--- Page 4 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 4
+3. Stakeholders, User Classes and Access Model
+The matrix explicitly names employees, managers, HR, state/district/block teams and senior management as access groups.
+The following is a proposed baseline; exact roles, scope boundaries and delegation rules must be confirmed.
+Role
+Typical responsibilities
+Suggested data scope
+Employee / Field Staff
+Maintain permitted profile details; check in/out; submit activities,
+tour plans/reports, leave, training nominations, work plans, task
+updates and self-assessment; view own records.
+Own records and assigned projects/locations;
+selected master data.
+Reporting Manager
+Review and approve/reject assigned submissions; assign tasks;
+review KRA achievements and self-assessments; monitor team
+compliance.
+Direct reports and authorised team/project
+scope.
+HR Officer / HR Admin
+Maintain employee master, onboarding/exit, leave administration,
+HR documents, training and compliance; run HR reports.
+Assigned organisation/geography;
+HR-sensitive fields restricted by permission.
+Project / Programme
+Coordinator
+Maintain permitted programme mappings; review project activity
+and beneficiary/institution linkage; run project reports.
+Assigned programmes, projects and
+geographies.
+State / District / Block
+Team
+Review records and monitor submissions for assigned geography;
+access scoped reports.
+Assigned administrative geography only.
+Senior Management
+View authorised dashboards and consolidated reports; monitor
+performance and compliance.
+Aggregated and/or explicitly authorised
+organisation-wide data.
+System Administrator
+Manage accounts, roles, permissions, configuration and
+operational health; access business data only when explicitly
+authorised.
+Administration scope; privileged access
+audited.
+Access control principles
+  Default-deny: a user receives only explicitly granted permissions.
+  Combine role permissions with record scope (employee, project/programme, state/district/block).
+  Separate business approval authority from system administration.
+  Restrict employee documents, appraisal/performance information and sensitive HR fields to authorised users.
+  Record permission changes, account lifecycle events, approvals, rejections and exports in the audit trail.
+ 
+4. Scope and Feature Inventory
+The matrix below consolidates the 16 numbered page/module areas and their subforms. Complexity ratings are copied as
+planning indications, not effort estimates.
+Ref
+Page / area
+Module
+Sub-module / form
+Key workflow / logic
+Complexit
+y
+1
+Profile Entry
+Employee Master
+Employee Profile Form
+Employee ID, name, designation, department,
+project/programme, district, block, joining date, employment
+type, qualification, contacts, reporting manager.
+Moderate
+2
+Attendance
+Attendance Management
+GPS-based Check-in /
+Check-out
+Date/time, attendance type, GPS location; distinguish office
+and field attendance.
+High
+3
+Activities
+Field Visit
+Field Visit Form
+Visit date/location/village, purpose, activity,
+beneficiary/institution, persons met, outcome.
+High
+3
+Activities
+Daily Activity
+Daily Activity Reporting Form
+Date, activity type, duration, location, project/programme,
+output; linked to employee.
+High
+3
+Activities
+Tour Management
+Tour Plan Form
+Purpose, destination, dates, duration, planned activities;
+manager approval/rejection.
+Moderate
+3
+Activities
+Tour Management
+Tour Report Form
+Actual tour activities, places visited, outcomes and applicable
+expenses against approved plan.
+High
+4
+Leave
+Leave Management
+Leave Application Form
+Leave type, dates, duration, reason; approval workflow and
+approved balance/history update.
+Moderate
+4
+Leave
+Leave Management
+Leave Balance Regularisation
+/ Cancellation
+Request regularisation or cancellation; update record and retain
+transaction history.
+Moderate
+5
+Training
+Training Management
+Training Need / Nomination
+Form
+Needs/nominations based on role, competency gaps,
+programme requirements or manager recommendations.
+Moderate
+5
+Training
+Training Management
+Training Participation / Record
+Training title, organiser, date, duration, location, participation,
+completion and certificate details.
+Moderate
+
+--- Page 5 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 5
+Ref
+Page / area
+Module
+Sub-module / form
+Key workflow / logic
+Complexit
+y
+6
+Performance
+KRA / Performance
+KRA Setting Form
+Employee KRAs linked to role/project, measurable targets and
+review period; manager confirmation.
+High
+6
+Performance
+KRA / Performance
+KRA Achievement / Review
+Form
+Periodic achievements against assigned KRAs; manager
+comments/scores.
+High
+7
+Work Planning
+Work Plan
+Weekly / Monthly Work Plan
+Activities, targets, locations, timelines and expected outputs;
+review/approval where required.
+Moderate
+7
+Work Planning
+Task Management
+Task Assignment / Tracking
+Authorised managers assign tasks, priorities, due dates and
+outputs; employee updates; overdue monitoring.
+High
+8
+Programme Linkage
+Employee Programme
+Mapping
+Employee–Project /
+Programme Mapping
+Map employees to projects/programmes and geography; link
+activity records to relevant project, district and block.
+Moderate
+8
+Programme Linkage
+Beneficiary / Institution
+Linkage
+Beneficiary / SHG / FPO
+Mapping
+Link programme activities to beneficiaries, SHGs, FPOs and
+community institutions using master records.
+High
+9
+Meetings
+Stakeholder Meeting
+External / Convergence
+Meeting Form
+Government departments, CSR partners, NGOs, financial
+institutions and stakeholders; date, location, participants,
+purpose and outcomes.
+Moderate
+9
+Meetings
+Internal Meeting
+Meeting & Action Point Form
+Agenda, participants, decisions, action points, responsible
+employees, due dates and closure status.
+Moderate
+10
+Employee HR
+Employee
+Self-Assessment
+Self-Assessment Form
+Periodic self-assessment against KRAs, activities and
+achievements, with self-rating/comments for manager review.
+High
+11
+HR Documents
+Document Management
+Employee Document Upload
+Appointment letters, contracts, certificates, training records,
+appraisal documents and other approved HR records;
+permission-based.
+Moderate
+12
+Joining / Onboarding
+Employee Onboarding
+Joining Checklist Form
+Joining details, required documents, induction, role assignment,
+project mapping and reporting manager allocation.
+Moderate
+13
+Exit Management
+Employee Exit
+Resignation / Exit Form
+Resignation date, notice period, handover, asset return,
+departmental/financial/administrative clearance, exit interview
+and closure.
+Moderate
+14
+HR Compliance
+Submission Compliance
+HR MIS Compliance Entry
+Track mandatory attendance, daily activities, work plans, tour
+reports and other defined submissions; identify pending
+items/reminders.
+High
+15
+Reports
+Employee Activity Report
+Employee-wise Activity Report
+Automatically derive employee/date-wise reporting from Daily
+Activity, Field Visit, Tour and other activity records;
+filters/downloads.
+High
+15
+Reports
+Attendance Report
+Attendance & Working Days
+Report
+Working days, attendance, absence, late attendance, field
+attendance and regularisation status.
+High
+15
+Reports
+Leave Report
+Leave Utilisation Report
+Employee/project/period-wise approved leave, utilisation and
+available balances.
+Moderate
+15
+Reports
+Tour Report
+Tour & Field Movement Report
+Approved tour plans and submitted reports; employee-wise
+visits, locations, activities and outcomes.
+High
+15
+Reports
+Training Report
+Employee Training Report
+Employee training history, topic, organiser, duration,
+participation and completion; period/project filters.
+Moderate
+15
+Reports
+KRA / Performance
+Report
+Performance Report
+Assigned targets, recorded achievements, review periods and
+manager assessments.
+High
+15
+Reports
+HR MIS Export
+Data Export / Download
+Authorised filters by module, project, geography, employee and
+date range; Excel/PDF output.
+Moderate
+16
+User Management
+Role & Access
+User Role / Permission Form
+Role-based access for employee, manager, HR,
+state/district/block and senior management; restrict by
+module/project/geography.
+Moderate
+16
+User Management
+Audit Trail
+System Activity Log
+Record critical creation, modification, approval and rejection
+with user, timestamp, action and record ID.
+Moderate
+
+--- Page 6 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 6
+5. End-to-End Application Flow
+5.1 High-level user journey
+1. Sign in
+Authenticate user and load assigned roles, projects/programmes, geography and permissions.
+2. Resolve context
+Load employee profile, manager, project/programme, district/block, reference masters and outstanding tasks.
+3. Choose work area
+Display only modules and actions the user is permitted to access.
+4. Create / update record
+Validate required fields, dependent dropdowns, dates, attachments and contextual rules.
+5. Capture evidence
+For supported forms, capture GPS coordinates and/or photos only when required and permitted.
+6. Save or queue
+Save online immediately; when offline, store an encrypted/local pending item for later synchronisation where supported.
+7. Submit
+Freeze the submitted version, assign a workflow task to the configured reviewer and notify relevant users.
+8. Review
+Reviewer checks record, approves or rejects with a reason; rejected items return to the submitter for correction.
+9. Update linked records
+On approval, update balances/status/mappings as applicable and record the audit event.
+10. Report and monitor
+Use the same approved/authorised records for dashboards, compliance queues and downloadable reports.
+5.2 Example: attendance flow
+  User opens Attendance and selects Check-in or Check-out.
+  System validates account status, employee profile, permitted attendance type and whether a conflicting open session exists.
+  Capture device timestamp and, when enabled/required, GPS coordinates and location accuracy; show the user whether capture
+ succeeded.
+ Apply configured rules for duplicate taps, late attendance, office/field attendance and allowed corrections.
+  Save the record online or queue it offline with a unique client-generated ID and sync status.
+  On synchronisation, server validates duplicates/conflicts and returns accepted, rejected or needs-review status.
+  Attendance reports and compliance status are derived from the persisted attendance records.
+ 
+5.3 Example: tour plan to tour report
+  Employee creates a tour plan with dates, destinations, purpose and planned activities.
+  System routes it to the reporting manager or configured approver.
+  Approver approves/rejects and the decision is timestamped and audited.
+  Employee submits the actual tour report against the approved plan, including locations, outcomes and expenses if enabled.
+  Reports compare planned and actual movement/activities; edits after submission follow the configured correction workflow.
+ 
+--- Page 7 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 7
+5.4 Example: leave application
+  Employee chooses leave type and dates; system calculates requested duration according to approved leave calendar/holiday
+ rules.
+ System checks configured balance/overlap/eligibility rules and routes the request to the approver.
+  On approval, the leave ledger and available balance are updated transactionally; rejection does not debit the balance.
+  Cancellation or regularisation creates a traceable adjustment rather than silently overwriting history.
+ 
+--- Page 8 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 8
+6. Functional Requirements
+The identifiers below are proposed traceable IDs for implementation and QA. Priority labels: Must = core scope from the matrix;
+Should = recommended to make the flow operable; Confirm = requires business decision.
+ID
+Priority
+Requirement
+Specification
+FR-001
+Must
+Authentication and account status
+The system shall authenticate users and deny access to disabled, expired or unauthorised accounts.
+FR-002
+Must
+Role and scope permissions
+The system shall enforce module/action permissions and scope records by authorised employee,
+project/programme and geography.
+FR-003
+Must
+Employee master
+Authorised HR users shall create, view and update employee profiles with a unique employee ID and
+required profile fields.
+FR-004
+Must
+Linked employee context
+Applicable forms shall reference employee master data rather than re-keying employee identity and
+reporting relationships.
+FR-005
+Must
+Dependent dropdowns
+The system shall filter dependent fields based on prior selections, including project/programme, district,
+block, employee and record/approval status where configured.
+FR-006
+Must
+Attendance
+The system shall record attendance date/time, type and GPS location for applicable attendance actions and
+distinguish office/field attendance.
+FR-007
+Must
+Field visits
+The system shall record visit date, location/village, purpose, activity, beneficiary/institution, persons met
+and outcome.
+FR-008
+Must
+Daily activities
+The system shall record activity date/type, duration, location, programme/project and output and link each
+record to its employee.
+FR-009
+Must
+Tour plan approval
+The system shall allow employees to submit tour plans and approvers to approve or reject them.
+FR-010
+Must
+Tour reporting
+The system shall capture actual tour activities, locations, outcomes and applicable expenses against the
+approved plan.
+FR-011
+Must
+Leave request
+The system shall capture leave type, dates, duration and reason and route requests through the configured
+approval workflow.
+FR-012
+Must
+Leave adjustment
+The system shall support authorised leave regularisation/cancellation and retain adjustment transaction
+history.
+FR-013
+Must
+Training management
+The system shall capture training needs/nominations and maintain employee-wise participation, completion
+and certificate details.
+FR-014
+Must
+KRA setup/review
+The system shall support KRA assignment, measurable targets, review period, periodic achievement
+submissions and manager review/comments/scores.
+FR-015
+Must
+Work plans and tasks
+The system shall support weekly/monthly work plans and task assignment, priority, due date, expected
+output, status and overdue monitoring.
+FR-016
+Must
+Programme mapping
+Authorised users shall map employees to projects/programmes and geography, and link activity records to
+applicable mappings.
+FR-017
+Must
+Beneficiary/institution linkage
+The system shall allow applicable activities to reference available beneficiary, SHG, FPO and community
+institution master records.
+FR-018
+Must
+Meetings
+The system shall record external stakeholder meetings and internal meeting agendas, participants,
+decisions, action points, owners, due dates and closure status.
+FR-019
+Must
+Self-assessment
+Employees shall submit periodic self-assessments against assigned KRAs, activities and achievements for
+manager review.
+FR-020
+Must
+HR documents
+Authorised users shall upload and maintain approved HR documents with permission-controlled access
+and document metadata.
+FR-021
+Must
+Onboarding
+The system shall support joining checklists, document status, induction, role assignment, programme
+mapping and manager allocation.
+FR-022
+Must
+Exit management
+The system shall track resignation/exit information, notice period, handover, asset return, clearances, exit
+interview and closure.
+FR-023
+Must
+Compliance monitoring
+The system shall identify required but missing/pending submissions and support reminders and compliance
+monitoring.
+FR-024
+Must
+Automatic reports
+The system shall derive employee activity, attendance, leave, tour, training and performance reports from
+source records.
+FR-025
+Must
+Data export
+Authorised users shall filter HR MIS data and export permitted results in Excel and/or PDF.
+FR-026
+Must
+Audit trail
+The system shall log critical create/update/approval/rejection actions with actor, timestamp, action and
+record identifier.
+FR-027
+Must
+Photo capture
+The system shall support photo capture/upload on forms where the business rules require supporting
+evidence.
+FR-028
+Must
+Offline support
+The system shall support offline entry and later synchronisation for the field-critical forms agreed in the final
+offline scope.
+FR-029
+Should
+Notifications
+The system should notify users of assigned approvals, rejection reasons, due dates, overdue tasks and
+compliance reminders.
+
+--- Page 9 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 9
+ID
+Priority
+Requirement
+Specification
+FR-030
+Should
+Drafts and validation feedback
+The system should allow draft saving where appropriate and provide actionable validation messages
+without losing entered data.
+FR-031
+Should
+Search and filters
+Lists and reports should support authorised search, sorting, pagination and relevant filters.
+FR-032
+Confirm
+Dashboard
+A role-specific dashboard should summarise pending approvals, attendance/compliance, tasks and
+selected KPIs, subject to business confirmation.
+FR-033
+Confirm
+Bulk import
+Bulk import of employee/master data should be considered, with validation and error reporting, if existing
+data migration requires it.
+FR-034
+Confirm
+Approval configuration
+Approval chains, substitutes, escalation timing and multi-level approvals shall be configured only after
+business rules are agreed.
+
+--- Page 10 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 10
+7. Business Rules and Workflow Requirements
+BR-01 — Employee identity
+Each employee shall have one unique employee identifier. Forms should reference that identifier; duplicate employee IDs must
+be rejected.
+BR-02 — Master data dependency
+Project/programme, district, block, reporting manager and other dependent options shall be filtered by configured parent
+selections and the user's permissions.
+BR-03 — Approval states
+For approval-driven forms, use explicit states such as Draft, Submitted, Approved, Rejected, Cancelled and Closed as
+applicable. Exact state transitions must be approved by the business.
+BR-04 — Rejection handling
+A rejection should capture a reason and return the item to the appropriate submitter or originating queue; the prior submitted
+version and decision must remain auditable.
+BR-05 — Record correction
+Approved records should not be silently overwritten. Corrections should use controlled amendment/regularisation workflows and
+preserve the original values.
+BR-06 — Leave balance
+Approved leave changes should update a leave ledger transactionally. Define whether pending requests reserve balance and
+how weekends/holidays/half-days are counted.
+BR-07 — Attendance integrity
+Prevent or flag duplicate check-ins, unmatched check-outs, overlapping sessions and suspicious/conflicting timestamps
+according to agreed policy.
+BR-08 — GPS evidence
+When GPS is required, store coordinates, capture timestamp and available accuracy metadata. Do not claim a GPS point
+proves identity or presence by itself.
+BR-09 — Photo evidence
+Make photo mandatory only for defined forms/events. Establish file limits, allowed formats, retention and consent/notice
+practices.
+BR-10 — Offline conflict handling
+Every offline-created record should have a stable client ID and sync status. Server must detect duplicates and resolve conflicts
+through defined rules rather than silently losing data.
+BR-11 — Reporting source
+Reports should derive from authorised source records and reflect the agreed status policy (for example, submitted vs approved
+records).
+BR-12 — Compliance definitions
+Define each required submission, frequency, due time, grace period, exemptions and responsible role before implementing
+compliance calculations.
+BR-13 — Geography and project access
+A user's visible records and dropdown choices must respect both their assigned role and the configured project/geographic
+scope.
+BR-14 — Audit retention
+Define retention duration and access to audit logs, including whether logs may be exported and who can view them.
+
+--- Page 11 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 11
+7.1 Workflow engine recommendation
+Implement approval workflows as configurable definitions (form type, submitter scope, reviewer role/user, state transitions,
+required comments and notification rules) rather than hard-coding each route into the UI. For an MVP, workflows can use a fixed
+approved route per form, provided the configuration is centralised and testable.
+8. Reporting and Export Requirements
+ Report
+Main contents / filters
+Key design notes
+Employee-wise activity
+Employee, date range, project/programme, district/block,
+activity type; daily activities, field visits and tours.
+Avoid a separate report-entry form; aggregate source records
+and show source references.
+Attendance & working days
+Working days, present/absent, late attendance, field
+attendance, regularisation; employee/team/period.
+Business must define shifts, holidays, grace period, half-days and
+working-day calendar.
+Leave utilisation
+Employee, project, period, leave type, approved leave, used
+and available balance.
+Reconcile with leave ledger and approved status only, unless
+otherwise specified.
+Tour & field movement
+Approved plan, submitted report, employee, date, location,
+activity, outcome and applicable expenses.
+Show plan/report relationship and status; define treatment of
+unplanned trips.
+Employee training
+Topic, organiser, duration, participation/completion,
+certificate, period and project.
+Distinguish nominated, attended, completed and cancelled
+statuses.
+KRA / performance
+Employee, KRA, target, achievement, review period,
+manager comments/score.
+Restrict row/column access due to performance data sensitivity.
+HR MIS export
+Module, project, geography, employee and date filters;
+Excel/PDF.
+Enforce permissions on export exactly as on screen; log export
+events and filters.
+Common reporting requirements
+  Display report title, selected filters, generation timestamp and user/timezone context.
+  Support pagination in the UI and large-result export through a background job if volumes require it.
+  Use consistent date/time, status and employee identifiers across reports.
+  Define whether totals include drafts, submitted, approved, rejected or cancelled records.
+  Ensure exported files do not expose fields outside the requesting user's permissions.
+ 
+--- Page 12 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 12
+9. Non-Functional Requirements
+The source matrix does not specify numerical service-level targets. The following are proposed baseline targets for discussion
+and should be confirmed with the company before sign-off.
+ID
+Area
+Proposed requirement / target
+NFR-01
+Performance
+95% of normal interactive requests should complete within 3 seconds under the agreed baseline load, excluding
+large exports and network latency.
+NFR-02
+Availability
+Target 99.5% monthly availability for production, excluding planned maintenance, if the organisation's hosting and
+budget support it.
+NFR-03
+Scalability
+Support growth in employees, attachments and transaction volume through indexed queries, pagination and scalable
+application/worker capacity.
+NFR-04
+Security
+TLS in transit, secure password/session management or approved SSO, server-side authorisation, least privilege
+and secrets management.
+NFR-05
+Privacy
+Collect only necessary personal/location/photo data; define purpose, visibility, retention, deletion and access rules.
+NFR-06
+Reliability
+Use database transactions for linked updates such as leave approval/balance changes; prevent duplicate
+submissions with idempotency controls.
+NFR-07
+Offline resilience
+Queue agreed offline forms locally, display sync status, retry safely and preserve unsynchronised entries until
+confirmed or explicitly discarded.
+NFR-08
+Auditability
+Keep immutable or tamper-evident audit records for critical changes and workflow decisions, subject to retention
+policy.
+NFR-09
+Usability
+Responsive layout; field-friendly forms; clear required-field indicators, validation, loading/error states and accessible
+controls.
+NFR-10
+Compatibility
+Agree supported browser/OS/device versions. Test current supported Android devices and desktop browsers used
+by the organisation.
+NFR-11
+Backup/recovery
+Define RPO/RTO with the company; automate backups and periodically test restoration.
+NFR-12
+Maintainability
+Separate UI, business logic and persistence; version APIs; maintain automated tests, deployment configuration and
+operational logs.
+NFR-13
+File handling
+Validate file type/size, scan uploads where available, store files outside public web paths and use expiring authorised
+download links.
+NFR-14
+Time and localisation
+Store timestamps consistently (prefer UTC server-side) and display organisation-local time; confirm timezone, date
+formats and language needs.
+10. Proposed System Architecture
+10.1 Logical architecture
+ Layer
+Responsibilities
+Recommended components
+Presentation
+Role-aware screens, forms, tables, reports, offline status
+and field capture.
+Responsive web UI; optional installable PWA or native/hybrid mobile
+client if offline/GPS/photo needs require it.
+API / application
+Authentication, authorisation, validation, workflow,
+business rules, report queries and sync endpoints.
+REST API with versioning; modular service boundaries; central
+validation and permission middleware.
+Domain modules
+Employee, attendance, activities, leave, training,
+performance, planning, linkage, meetings, documents,
+lifecycle, compliance, reports and access.
+Modular monolith is a sensible MVP default; split services only if
+scale/team boundaries justify the added complexity.
+Persistence
+Transactional records, reference masters, audit trail and
+reporting queries.
+Relational database (e.g., PostgreSQL or equivalent), indexes,
+migrations, transaction boundaries and row-scope enforcement.
+File storage
+HR documents, certificates, meeting/field evidence photos
+and exports.
+Private object/file storage, metadata in database, access-controlled
+downloads and retention policy.
+Async processing
+Notifications, reminders, export generation, attachment
+scanning and scheduled compliance jobs.
+Background job queue/worker and scheduler; add only where workload
+requires it.
+Operations
+Deployment, monitoring, logging, backup, recovery and
+configuration.
+CI/CD, central logs, metrics/alerts, secrets manager, backup/restore
+tests and environment separation.
+
+--- Page 13 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 13
+10.2 Architecture diagram (conceptual)
+ Web / Mobile / PWA
+Responsive UI  role-aware navigation  GPS/photo capture  offline queue
+↓ HTTPS / REST API ↓
+API gateway / application layer
+Authentication  RBAC + project/geography scope  validation  workflow  sync
+↓
+Domain modules
+Employee | Attendance | Activities/Tours | Leave | Training/KRA | Work & Tasks | Programme/Beneficiary | Meetings | Documents/Lifecycle | Compliance |
+Reports | User/Audit
+↓ transaction / event boundaries ↓
+Relational DB  Private file storage  Job queue / scheduler  Notification provider
+↓
+Monitoring  logs  backups  restore testing  deployment pipeline
+10.3 Recommended implementation approach
+  Start with a modular monolith and relational database to keep approvals and linked updates consistent and reduce deployment
+ complexity.
+ Define module boundaries and service interfaces so high-volume reporting, notification or sync processing can be separated
+ later if needed.
+ Keep business rules server-side. The client may improve user experience but must not be the authority for approval, leave
+ balance or access decisions.
+ Use configuration for form metadata, reference lists and workflow routing where appropriate, without making the entire
+ application an untestable generic form engine.
+
+--- Page 14 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 14
+11. Data Model and Core Entities
+The following is a conceptual entity model, not a final database schema. Exact fields, cardinalities, retention and master-data
+ownership should be confirmed during discovery.
+Entity
+Core fields / purpose
+Relationships / notes
+UserAccount
+user_id, login, status, auth reference, last login
+Maps to one employee or an explicitly defined non-employee
+account; assigned roles and scopes.
+Role / Permission
+role_id, name; permission key, action, module
+Many-to-many roles-permissions; assignments may have
+project/geography scope.
+Employee
+employee_id, name, designation, department, joining
+date, employment type, qualification, contacts, manager,
+status
+Links to manager, project/programme mappings, attendance, leave,
+activities, KRAs, training and documents.
+Organisation / Geography
+department, project, programme, state, district, block,
+location
+Parent-child reference hierarchy and active dates; exact hierarchy to
+be agreed.
+EmployeeAssignment
+employee, project/programme, geography, valid_from/to,
+status
+Supports employees mapped to multiple programmes or locations
+over time.
+AttendanceRecord
+employee, check-in/out timestamps, type, coordinates,
+accuracy, source, status, sync ID
+Enforce duplicate/idempotency and conflict rules; retain correction
+history.
+ActivityRecord
+employee, activity type/date, duration, location, project,
+output, status
+Common activity base or separate typed tables; field visit and daily
+activity can have specific detail records.
+TourPlan / TourReport
+plan dates, destination, purpose, planned activity; report
+actuals, outcome, expense
+Report references plan; approvals are stored as workflow events.
+LeaveRequest /
+LeaveLedger
+type, dates, duration, reason, state;
+debit/credit/adjustment transactions
+Ledger provides traceability for approval, cancellation and
+regularisation.
+Training / Participation
+training event, organiser, dates, duration, nomination,
+attendance, completion, certificate
+Separate event master from employee participation where group
+training is needed.
+KRA / Review
+KRA definition, target, period, employee assignment,
+achievement, rating, manager comment
+Version targets and restrict access to authorised reviewers and
+employee scope.
+WorkPlan / Task
+period, targets, activities; task owner, priority, due date,
+output, status
+Tasks can be linked to employee, project and work plan.
+Beneficiary / Institution
+master ID, category (beneficiary/SHG/FPO/institution),
+name, location, status
+PII and sensitive fields must be minimised and permission-scoped.
+Meeting / ActionPoint
+meeting type, date, location, participants, agenda,
+decision; action owner/due/status
+Action points may link to tasks and projects.
+EmployeeDocument
+document ID, employee, type, file key, issue/expiry date,
+access class
+Binary stored privately; DB stores metadata and file key, not a public
+URL.
+Onboarding / ExitCase
+checklist, required documents, induction, handover,
+clearance, closure status
+Checklist items may have owner, due date, evidence and audit
+events.
+WorkflowInstance / Event
+record type/id, state, assigned reviewer, decision,
+comment, timestamps
+Supports submitted/approved/rejected/cancelled lifecycle and
+history.
+AuditEvent
+actor, timestamp, action, entity type/id, before/after
+summary, request context
+Append-only where practical; avoid placing secrets or unnecessary
+sensitive data in logs.
+SyncQueue /
+ClientMutation
+client ID, device/local sequence, payload reference, sync
+state, error
+May live partly on client and partly server-side; server must be
+idempotent.
+11.1 Data integrity recommendations
+  Use stable primary keys and foreign keys; avoid relying on display names as identifiers.
+  Add created_at, created_by, updated_at and updated_by to business records where appropriate.
+  Use soft deletion or inactive states for reference masters where historical records must remain meaningful.
+  Use transactions for approval decisions that update related balances, mappings or lifecycle states.
+  Define unique constraints for employee IDs, idempotency keys and other business-unique records.
+  Keep file binary content in private storage; keep metadata and access classification in the database.
+ 
+--- Page 15 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 15
+12. API and Integration Design
+12.1 API design principles
+  Use HTTPS and versioned REST endpoints, e.g. /api/v1/employees and /api/v1/attendance.
+  Return consistent error responses with machine-readable code, safe message and field-level validation details.
+  Perform permission checks and input validation on every endpoint, including exports and file downloads.
+  Use pagination, filtering and sorting for list endpoints; impose limits on request size and report exports.
+  Use idempotency keys for offline sync and repeatable submission requests.
+  Record correlation/request IDs in application logs for operational troubleshooting.
+ Area
+Illustrative endpoints (not final contract)
+Identity/access
+POST /auth/session or approved SSO callback; GET /me; GET /me/permissions; admin role/permission endpoints.
+Employee/master
+GET/POST /employees; GET/PATCH /employees/{id}; GET /projects, /programmes, /geographies and dependent lookup
+endpoints.
+Attendance
+POST /attendance/check-in; POST /attendance/check-out; GET /attendance; POST /attendance/{id}/regularisation (if approved
+by policy).
+Activities/tours
+POST/GET /activities; POST /field-visits; POST /tour-plans; POST /tour-plans/{id}/submit; POST /tour-plans/{id}/decision;
+POST /tour-reports.
+Leave
+POST /leave-requests; GET /leave-balances; POST /leave-requests/{id}/decision; POST /leave-adjustments.
+Training/performance
+POST/GET /training-nominations; POST /training-participations; GET/POST /kras; POST /kra-reviews; POST
+/self-assessments.
+Planning/meetings
+POST/GET /work-plans; POST/GET /tasks; POST/GET /meetings; POST/GET /action-points.
+Documents
+POST /documents (metadata/upload flow); GET /documents/{id}; authorised download endpoint with expiring access.
+Reports/export
+GET /reports/activity, /reports/attendance, /reports/leave, /reports/tours, /reports/training, /reports/performance; POST /exports.
+Offline sync/audit
+POST /sync/batch with client mutation IDs; GET /sync/status; privileged audit search endpoints.
+
+--- Page 16 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 16
+13. UI/UX and Navigation Structure
+13.1 Suggested primary navigation
+ Navigation group
+Screens / capabilities
+Visibility
+Home / My Work
+Role-based summary, pending approvals, due tasks, compliance alerts,
+recent records and sync status.
+All authorised users; content scoped to role.
+My Profile / Employees
+My profile; employee search and profile management for authorised
+HR/admin roles.
+Own profile or authorised employee scope.
+Attendance
+Check-in/out, attendance history, correction request if configured.
+Employees; team view for authorised
+managers/HR.
+Activities & Tours
+Daily activity, field visit, tour plan, tour report.
+Own/team/project scope.
+Leave
+Apply, my leave/balance, team approval inbox, regularisation/cancellation.
+Own/team/HR scope.
+Performance & Planning
+KRAs, review, self-assessment, work plan, task list.
+Own and authorised reviewer scope.
+Training & Meetings
+Nomination, participation/history, stakeholder meetings, internal meetings
+and actions.
+Assigned scope.
+Programme Linkage
+Employee mapping, beneficiary/SHG/FPO/institution lookup and linkage.
+Authorised project/programme teams.
+HR Lifecycle & Documents
+Onboarding checklist, document vault, exit case and clearance.
+HR/assigned owners; employee access only
+as approved.
+Compliance & Reports
+Pending submissions, report filters, dashboards and exports.
+Role/scope based; sensitive fields
+restricted.
+Administration
+Users, roles, permissions, master data, workflow settings, audit trail.
+Privileged administrators only.
+13.2 Form behaviour
+  Group fields into logical sections; prefill employee, manager and assigned project data when appropriate.
+  Clearly mark mandatory fields and explain validation failures beside the relevant field.
+  Use searchable dropdowns for large master lists and load dependent options after parent selection.
+  Show workflow state, current owner/reviewer, last update and decision history.
+  On mobile, use large tap targets and a visible GPS/photo capture status; never imply capture succeeded if permission or device
+ capability failed.
+ Display offline state and per-record sync status; warn before users sign out or clear local data while unsynchronised entries
+ remain.
+14. Security, Privacy and Audit
+14.1 Security controls
+  Use an approved authentication mechanism (secure password policy or organisation SSO); protect sessions and support
+ revocation.
+ Enforce server-side RBAC plus project/geography/record-level scope; do not rely on hidden UI elements for security.
+  Encrypt traffic with TLS and use encryption at rest where supported by the selected database and storage platform.
+  Keep credentials, API keys and storage secrets out of source code and client bundles.
+  Validate and sanitise inputs; protect against injection, cross-site scripting, CSRF where applicable, insecure direct object
+ references and unsafe file uploads.
+ Apply rate limiting, brute-force protection, secure cookie/session settings and appropriate security headers.
+  Separate development, testing and production data; avoid copying real HR data into non-production unless approved and
+ protected.
+ Log privileged actions, permission changes, approvals/rejections, export generation and access to sensitive documents.
+ 
+14.2 Privacy and data governance decisions
+  Define lawful/business purpose, notice/consent where required, and who can see location and photo evidence.
+ 
+--- Page 17 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 17
+ Define retention and deletion for employee profiles, HR documents, performance data, GPS points, photos, exports and audit
+ records.
+ Define data residency, backup location, breach escalation and third-party processor requirements.
+  Limit report/export columns to the minimum needed for the user's role.
+  Define how employee data is corrected and how leavers' accounts and access are disabled.
+ 
+14.3 Audit event minimum
+For critical events, capture actor ID, timestamp, event/action, record type and ID, outcome, reason/comment where applicable,
+and request/correlation ID. For updates, consider a safe before/after diff that avoids logging secrets or unnecessary sensitive
+content. Audit logs should be access-controlled and protected from routine modification.
+
+--- Page 18 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 18
+15. Offline, GPS and Photo Capture
+15.1 Offline scope in the source matrix
+ Form / area
+Matrix flag
+Recommended interpretation
+Attendance check-in/out
+Offline: Yes; GPS: Yes; Photo: No
+Allow queued attendance when disconnected; capture available location data
+according to policy. Confirm whether timestamp/location can be accepted if device
+location is unavailable.
+Field Visit Form
+Offline: Yes; GPS: Yes; Photo: Yes
+Queue visit details and evidence; retain local record until server acknowledges
+sync.
+Daily Activity Reporting
+Offline: Yes; GPS: Yes; Photo: Yes
+Queue activity details and required evidence; resolve master-data and duplicate
+conflicts on sync.
+Tour Plan Form
+Offline: Yes; GPS: No; Photo: No
+Draft/submit offline if agreed; approval cannot be finalised offline unless explicitly
+designed.
+Tour Report Form
+Offline: Yes; GPS: Yes; Photo: Yes
+Link report to a cached approved plan and sync actuals/evidence later.
+Other forms
+Flags vary by row
+Offline behaviour should follow the exact matrix and final BAIF-agreed scope; do
+not assume all modules work offline.
+15.2 Offline synchronisation design
+  Cache only the minimum master data needed for the assigned user and agreed offline forms.
+  Store pending form data in a protected local database; protect attachments and avoid unnecessary sensitive data on shared
+ devices.
+ Assign each locally created mutation a stable unique ID and track Queued, Syncing, Synced, Failed and Needs Review states.
+  Use retries with backoff and idempotent server processing to avoid duplicate attendance or activity records.
+  Return field-level validation and conflict information so users can correct failed records.
+  Define behaviour for revoked access, changed project mapping, stale master data, duplicate records and an employee account
+ disabled while offline.
+ Show the last successful sync time and provide a safe manual retry option.
+ 
+15.3 GPS and photo specifics
+  Ask for location permission at the point of need and explain why it is required.
+  Store coordinates, capture timestamp and accuracy if the platform provides it; record a clear status if location capture fails.
+  Do not collect continuous background location unless explicitly approved as a separate requirement.
+  Capture only the photos needed as evidence; compress images appropriately and apply upload size limits.
+  Retain original capture metadata where feasible, but do not treat EXIF metadata alone as trustworthy proof.
+  Agree photo retention, access, export behaviour and whether users can delete/replace evidence after submission.
+ 
+16. Testing and Acceptance Criteria
+16.1 Test levels
+  Unit tests: field validation, permission policies, leave calculations, state transitions, dependent dropdown filtering and sync
+ idempotency.
+ Integration tests: database transactions, file storage access, notification jobs, report queries and export generation.
+  System tests: complete employee/manager/HR workflows, permissions by role/geography/project and lifecycle state changes.
+  Offline tests: airplane mode, app restart, delayed sync, duplicate retries, stale masters, conflict response and attachment
+ upload retry.
+ Security tests: cross-user record access, role escalation, unauthorised downloads/exports, session expiry and upload
+ validation.
+ UAT: business users validate real scenarios and reconcile reports with agreed source records.
+ 
+--- Page 19 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 19
+16.2 Sample acceptance criteria
+ ID
+Scenario
+Pass condition
+AC-01
+Employee profile creation
+Authorised HR user can create a profile with required fields; duplicate employee ID is rejected; record is
+linked to authorised mappings.
+AC-02
+Dependent dropdowns
+Changing a parent selection refreshes dependent options and clears any invalid child selection; server
+rejects tampered invalid combinations.
+AC-03
+Attendance check-in/out
+Valid check-in/out saves once, records timestamp/type and applicable location; duplicate or conflicting
+actions follow agreed policy.
+AC-04
+Offline activity sync
+A supported form can be saved offline, survives app restart, syncs after reconnect without duplication and
+shows final status.
+AC-05
+Tour approval
+Submitted plan is assigned to authorised reviewer; decision and reason are audited; report can reference
+approved plan.
+AC-06
+Leave balance
+Approval applies the agreed ledger adjustment once; rejection does not debit balance;
+cancellation/regularisation retains history.
+AC-07
+Report accuracy
+Report output matches the agreed sample dataset and filter rules, including approved/pending state
+treatment.
+AC-08
+Permission boundaries
+A user cannot read/update/export another project's or geography's records without explicit scope
+permission, even via direct API requests.
+AC-09
+HR document access
+Unauthorised users cannot list or download restricted documents; authorised download access expires or
+is otherwise protected.
+AC-10
+Audit trail
+Critical create/update/approval/rejection events show actor, timestamp, action and record ID and cannot be
+altered through ordinary application functions.
+
+--- Page 20 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 20
+17. Delivery Plan and Complexity Notes
+A phased delivery reduces risk around master data, approvals, offline behaviour and reports. The company matrix marks
+complexity per form but does not specify delivery estimates, dependencies or team capacity.
+Phase
+Suggested scope
+Exit criteria
+0. Discovery & baseline
+Confirm roles, organisation/geography hierarchy, employee fields,
+approval matrix, attendance/leave policy, offline scope, report samples,
+security and hosting constraints.
+Signed SRS, prioritised backlog, data dictionary,
+workflow diagrams and agreed acceptance/UAT
+scenarios.
+1. Platform foundation
+Authentication, users/roles/scopes, master data, employee profile, audit
+foundation, file storage and environments.
+Role and geography access tests pass; employee
+master is reliable and usable.
+2. Field operations MVP
+Attendance, daily activity, field visit, tour plan/report, GPS/photo capture
+and agreed offline synchronisation.
+Field users can record/sync in real network
+conditions; duplicate/conflict behaviour is tested.
+3. HR workflows
+Leave and adjustments, training, KRA/performance, work plans/tasks,
+meetings and programme/beneficiary linkage.
+Approvals, linked updates and history meet UAT
+scenarios.
+4. Lifecycle, compliance &
+reporting
+Documents, onboarding, exit, compliance monitoring, standard reports
+and exports.
+Report totals reconcile to source records;
+sensitive exports are access-controlled.
+5. Hardening & rollout
+Performance/security testing, backup-restore test, training,
+migration/cutover, monitoring and support process.
+Go-live checklist signed, support ownership
+agreed and rollback/recovery plan tested.
+17.1 Dependency sequence
+  Identity, role/scope and employee master precede most transactional modules.
+  Project/programme/geography reference data is required for dependent dropdowns and meaningful reports.
+  Approval workflow foundation precedes leave, tour plan, work plan and performance review workflows.
+  Offline data contract and master-data caching should be designed before building field forms, not bolted on at the end.
+  Report definitions should be agreed early, while final implementation depends on stable source entities and status semantics.
+ 
+17.2 Complexity interpretation
+The matrix labels several areas High (for example attendance, field activities, tour reporting, KRA/performance, tasks,
+beneficiary linkage, compliance and some reports). Treat these as higher-risk areas due to workflow, data relationships,
+offline/GPS/evidence handling or calculation needs—not as fixed time estimates. Conduct technical spikes for offline sync,
+attendance integrity, report accuracy and permission scoping.
+
+--- Page 21 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 21
+18. Risks, Assumptions and Open Questions
+ Risk / question
+Why it matters
+Action / decision needed
+Approval matrix unclear
+Wrong routing can block work or allow
+unauthorised approvals.
+Provide approver roles per form, hierarchy, delegation, escalation and
+whether multi-level approval is needed.
+Attendance policy unspecified
+Late, absent, working days and correction
+reports depend on policy.
+Define shifts, office/field rules, grace period, holidays, duplicate
+check-ins, correction and regularisation.
+Leave rules unspecified
+Balances may be incorrect without entitlement,
+carry-forward and holiday rules.
+Define leave types, entitlement, accrual, half-day/weekend/holiday
+treatment, pending reservation and cancellation rules.
+Offline scope not final
+Offline storage and sync complexity affect
+technology choice and estimates.
+Confirm forms, supported devices, duration offline, photo handling,
+conflict policy and security of local data with BAIF.
+GPS reliability/privacy
+Location can be unavailable/inaccurate;
+collection may be sensitive.
+Define required accuracy, failure path, location retention, notice and
+whether geofencing is needed (not shown in source).
+Master data ownership
+Inconsistent project/district/block and beneficiary
+records undermine all modules.
+Name data owners; provide current masters, unique IDs, migration
+template and update process.
+Employee data migration
+Existing duplicate/incomplete data can delay
+rollout.
+Confirm source systems, volume, cleanup rules, migration scope and
+reconciliation owner.
+Document and photo retention
+Storage cost, privacy and legal obligations
+depend on retention.
+Set permitted types/size, retention, archival/deletion and access
+classification.
+Report definitions
+Different interpretations of attendance, activity
+and approved states cause mismatches.
+Obtain sample Excel/PDF reports and signed calculation/filter
+definitions.
+Scale and hosting
+Architecture, backup, performance and cost
+depend on load and connectivity.
+Confirm user counts, concurrent users, transaction volume,
+geography, hosting, RPO/RTO and budget.
+Notifications and channels
+SMS/email/push may require providers,
+templates and costs.
+Confirm channels, provider accounts, language, sender IDs and
+message policy.
+Terminology and scope
+Some labels (for example BAIF, HR MIS
+compliance and dependent dropdowns) require
+organisational interpretation.
+Approve glossary, form-by-form field dictionary and whether any items
+are out of scope.
+18.1 Assumptions used in this draft
+  The application is intended for employees, managers, HR, programme/project teams and senior management in an organisation
+ with geographic/project-based assignments.
+ The application will be accessed over the internet and field users may experience intermittent connectivity.
+  Where the matrix marks a feature “No”, this draft does not assume that feature is required for that form.
+  Numerical non-functional targets are proposed for discussion, not contractual requirements.
+  Specific technology choices, hosting, authentication provider, notification channel and data migration strategy are not stated in
+ the source and remain open.
+
+--- Page 22 ---
+HR MIS — Software Requirements Specification | Draft v1.0
+Page 22
+Appendix A. Requirement Traceability Matrix
+ Source matrix area
+Requirement IDs
+Main design entities
+Profile Entry / Employee Master
+FR-003, FR-004, FR-005
+Employee, UserAccount, EmployeeAssignment
+Attendance Management
+FR-006, FR-028
+AttendanceRecord, SyncQueue
+Field Visit / Daily Activity
+FR-007, FR-008, FR-027, FR-028
+ActivityRecord, Beneficiary/Institution, SyncQueue
+Tour Plan / Tour Report
+FR-009, FR-010, FR-027, FR-028
+TourPlan, TourReport, WorkflowInstance
+Leave Management
+FR-011, FR-012
+LeaveRequest, LeaveLedger, WorkflowInstance
+Training Management
+FR-013
+Training, Participation
+KRA / Performance
+FR-014, FR-019
+KRA, Review, SelfAssessment
+Work Plan / Task Management
+FR-015
+WorkPlan, Task
+Programme / Beneficiary Linkage
+FR-016, FR-017
+EmployeeAssignment, Beneficiary/Institution
+Meetings
+FR-018
+Meeting, ActionPoint
+HR Documents
+FR-020
+EmployeeDocument
+Joining / Onboarding
+FR-021
+Onboarding
+Exit Management
+FR-022
+ExitCase
+HR Compliance
+FR-023, FR-029
+SubmissionRule, ComplianceStatus, Notification
+Reports / Export
+FR-024, FR-025
+Report queries, ExportJob
+Role & Access / Audit
+FR-001, FR-002, FR-026
+UserAccount, Role, Permission, AuditEvent
+Cross-cutting offline/GPS/photo
+FR-027, FR-028
+AttendanceRecord, ActivityRecord, SyncQueue, private file storage
+Appendix B. Glossary
+ Term
+Meaning
+HR MIS
+Human Resources Management Information System.
+KRA
+Key Result Area; a defined performance area with measurable targets.
+RBAC
+Role-Based Access Control; permissions granted through assigned roles.
+Dependent dropdown
+A selection list whose available values depend on another selected field or authorised context.
+Offline synchronisation
+Saving supported entries on the device while disconnected and sending them to the server after connectivity returns.
+Idempotency
+A property ensuring a repeated request does not create duplicate effects.
+RPO / RTO
+Recovery Point Objective (acceptable data-loss window) / Recovery Time Objective (acceptable recovery duration).
+BAIF
+Organisation acronym referenced in the source screenshots; confirm the formal organisational name and its role in
+approvals/scope decisions.
+SHG / FPO
+Self-Help Group / Farmer Producer Organisation.
+UAT
+User Acceptance Testing.
+End of document — review and approve all “Confirm” items and open questions before treating this SRS as a contractual baseline.

@@ -1,0 +1,572 @@
+TERMS OF REFERENCE (ToR)
+Development of HR MIS Mobile Application
+Swayamshree Project – BAIF
+1. Background
+BAIF Livelihoods (Gujarat) is a non-profit development organization promoted by BAIF Development Research Foundation. BAIF works to promote sustainable livelihoods through innovative and integrated approaches to rural development and environmental conservation, with a strong emphasis on community participation.
+The Swayamshree Project is an integrated rural development initiative aimed at empowering women through skills training, financial inclusion, entrepreneurship support, and strengthening of livelihoods and community institutions.
+Under the project, BAIF intends to develop HR MIS mobile app to digitise employee records, field movement, field activities, attendance, leave, performance tracking, and reporting through a common platform.
+2. Developer Profile
+Mayank Raj is a Software Development Engineering (SDE) Intern at BAIF Development Research Foundation and a final-year B.Tech student in Computer Science and Engineering at MIT World Peace University (MIT-WPU), Pune. His current CGPA is 8.14. He has contributed to the development of BAIF’s centralized intranet portal and is working on the organization’s Learning Management System (LMS). He has approximately two years of product development and entrepreneurship experience and built Plannora, an AI-powered travel-planning platform that has generated more than 10,000 personalized travel plans. Additional profile details: Google Campus Ambassador (GID: 9833); experience with full-stack solutions using Gemini AI, Next.js and Supabase.
+Contact: mayankrafiganj19@gmail.com | +91 97719 19191 | Warje, Pune – 411058
+3. Objective of the Assignment
+The objective of this assignment is to design, develop, test, and deploy the agreed HR App of the, including all agreed screens, forms, workflows, validations, GPS/photo capture, offline capabilities, data management, and reporting.
+4. Scope of Work & Phased Implementation Plan
+Part | Scope of Work | Timeline
+Part
+Scope of Work
+Timeline
+Part 1 | Employee Profile, Attendance, Field Visit, Daily Activity Reporting, Tour Plan and Tour Report. | 15th Nov 2026
+Part 1
+Employee Profile, Attendance, Field Visit, Daily Activity Reporting, Tour Plan and Tour Report.
+15th Nov 2026
+Part 2 | Leave, Training, Performance/KRA, Work Planning, Programme Linkage, Meetings, Employee Documents, Joining/Exit, HR Compliance, Reports & Data Export, User Management and Audit Trail. | 15th Dec 2026
+Part 2
+Leave, Training, Performance/KRA, Work Planning, Programme Linkage, Meetings, Employee Documents, Joining/Exit, HR Compliance, Reports & Data Export, User Management and Audit Trail.
+15th Dec 2026
+Note on ToR Validity and Renewal: Due to the scheduled closure of SSP 1.0 in October 2026, This ToR shall remain valid until October 2026 and will cover the deliverables specified herein. After October 2026, the same ToR will be reviewed and submitted for re-approval in November 2026 for continuation of the remaining work and further development, modifications, or enhancements, as required.
+5. End-to-End Build Coverage
+Component | Coverage
+Component
+Coverage
+UI/UX Design | Clean screen flows and layouts for the agreed scope across both applications.
+UI/UX Design
+Clean screen flows and layouts for the agreed scope across both applications.
+Frontend Development | Responsive application interface for mobile/web.
+Frontend Development
+Responsive application interface for mobile/web.
+Backend & Database | User authentication, database setup, and core APIs.
+Backend & Database
+User authentication, database setup, and core APIs.
+Testing & Deployment | Quality checks, hosting setup, and pushing the apps live.
+Testing & Deployment
+Quality checks, hosting setup, and pushing the apps live.
+Third-party recurring costs such as domain purchase, hosting plans, developer accounts, or external service charges shall be paid directly by BAIF and are not included in the development cost.
+6. Project Cost & Payment Terms
+A. Development Fee Breakdown
+Project / Component | Base Development Cost (One-Time)
+Project / Component
+Base Development Cost (One-Time)
+HR MIS app | ₹35,000
+HR MIS app
+₹35,000
+(Note: This costing is strictly for the pages and features discussed. Additional pages/functionalities requested beyond scope will be billed separately based on complexity, adjusting delivery timelines accordingly).
+B. Payment Milestones
+Milestone | Payment % | Amount | Trigger / Milestone Basis
+Milestone
+Payment %
+Amount
+Trigger / Milestone Basis
+Advance | 40% | ₹14,000 | Upon execution and signing of the ToR by both parties.
+Advance
+40%
+₹14,000
+Upon execution and signing of the ToR by both parties.
+Mid way | 30% | ₹10,500 | Upon successful completion and submission of all Part 1 deliverables, subject to review and acceptance by BAIF.
+Mid way
+30%
+₹10,500
+Upon successful completion and submission of all Part 1 deliverables, subject to review and acceptance by BAIF.
+Completion | 30% | ₹10,500 | Upon successful completion of the full HR MIS mobile application, including all agreed deliverables, and final approval by BAIF.
+Completion
+30%
+₹10,500
+Upon successful completion of the full HR MIS mobile application, including all agreed deliverables, and final approval by BAIF.
+7. Post-Deployment Testing, Maintenance & Support
+A. Complimentary 15-Day Testing Period
+Immediately following live deployment, there will be a free 15-day testing period for the HR MIS app covered under this ToR to ensure everything functions flawlessly in the live environment before regular maintenance billing begins.
+B. Compulsory 3-Month Maintenance Contract
+To ensure the continued functionality, security, and performance of the HR MIS app developed under this ToR, a mandatory maintenance period of three (3) months shall apply following the initial 15-day free testing period. The maintenance fee for the HR MIS mobile app shall be ₹8,000 per month for the entire three-month period. This maintenance commitment is compulsory and applies exclusively to the HR MIS Mobile app.
+Mandatory Commitment: The three-month maintenance period is compulsory, and monthly maintenance payments of ₹8,000 shall be payable throughout the agreed maintenance period. This maintenance clause applies exclusively to the HR MIS Mobile app.
+Scope & Process: Covers 100% virtual server monitoring, database health, and bug fixing via a token/ticket-based support system.
+Exclusions: Does not include new features, additional pages, or redesigns (billed separately).
+8. On-Site Visits & Travel Arrangements
+Development Phase: The developer may travel to Vadodara, Gujarat 1 to 2 times per month depending on requirements. Visits will be planned in advance to balance ongoing internship commitments at BAIF.
+Logistic Expenses: All legitimate expenses incurred during these approved development visits including travel, accommodation, and local transit—shall be fully reimbursed by BAIF to the developer upon submission of applicable bills/vouchers, or directly arranged by BAIF.
+Post-Deployment: Support and maintenance will be handled 100% virtually. No routine post-deployment on-site visits are included.
+9. Timeline & Delivery Commitment
+The developer shall complete and submit the deliverables within the agreed timelines.
+Part 1 deliverables shall be completed and submitted by 15 November 2026, and Part 2 deliverables shall be completed and submitted by 15 December 2026,
+Each phase shall be subject to review, testing and approval by BAIF.
+The developer shall address any issues identified during testing and make the necessary corrections before final acceptance.
+A free testing period of 15 days shall be provided after delivery of the HR MIS App.
+This ToR shall remain valid until October 2026 and shall be submitted for re-approval in November 2026 for continuation of the work, as required.
+10. Ownership, Cancellation & Portfolio Rights
+Code Ownership: Source code and intellectual property remain with the developer during development and will be fully transferred to BAIF only after the 100% full and final payment has been cleared.
+Cancellation Policy: Either party may cancel the agreement with a 7-day prior written notice. BAIF will be billed only for work completed up to that date. The initial 50% advance payment is non-refundable.
+Portfolio Usage: The developer reserves the right to include the final public-facing application screenshots/links as a case study in his professional portfolio (no source code or confidential data will be showcased).
+Assignment offered by: | Assignment accepted by:
+Assignment offered by:
+Assignment accepted by:
+Dr. Raviraj Jadhav(Vice President cum Regional Director, BAIF Livelihood- West Zone) | Mayank Raj (SDE Intern, BAIF | B.Tech CSE, MIT-WPU Pune)
+Dr. Raviraj Jadhav
+(Vice President cum Regional Director,
+BAIF Livelihood- West Zone)
+Mayank Raj
+(SDE Intern, BAIF | B.Tech CSE, MIT-WPU Pune)
+JUSTIFICATION NOTE
+Development of HR MIS Application – Swayamshree Project, BAIF
+1. Background and Need
+Under the Swayamshree Project, managing employee records, attendance, field visits, daily activities, tour plans, leave, training, and performance manually can create challenges in monitoring and reporting. BAIF proposes to develop a dedicated HR MIS Application to digitise HR processes, standardise workflows, improve data management, and enable efficient monitoring and reporting.
+2. Developer Profile and Justification
+The assignment is proposed to be undertaken by Mayank Raj, a Software Development Engineering (SDE) Intern at BAIF Development Research Foundation and a final-year B.Tech student in Computer Science and Engineering at MIT-WPU, Pune (CGPA: 8.14).
+He has contributed to BAIF’s centralised intranet portal and is working on the organisation’s Learning Management System (LMS). He also has approximately two years of product development experience and has developed Plannora, an AI-powered travel-planning platform. His technical experience includes full-stack development using Gemini AI, Next.js, and Supabase.
+His familiarity with BAIF’s internal systems, relevant technical experience, and understanding of organisational requirements support the proposed assignment. The development fee of ₹35,000 provides a cost-conscious approach to building an application customised to BAIF’s HR and field-management needs.
+3. Scope and Implementation Plan
+The application will cover UI/UX design, frontend development, backend and database setup, authentication, testing, and deployment.
+Part | Key Deliverables | Timeline
+Part
+Key Deliverables
+Timeline
+Part 1 | Employee Profile, Attendance, Field Visit, Daily Activity Reporting, Tour Plan and Tour Report | 15 November 2026
+Part 1
+Employee Profile, Attendance, Field Visit, Daily Activity Reporting, Tour Plan and Tour Report
+15 November 2026
+Part 2 | Leave, Training, Performance/KRA, Work Planning, Programme Linkage, Meetings, Employee Documents, Joining/Exit, HR Compliance, Reports, User Management and Audit Trail | 15 December 2026
+Part 2
+Leave, Training, Performance/KRA, Work Planning, Programme Linkage, Meetings, Employee Documents, Joining/Exit, HR Compliance, Reports, User Management and Audit Trail
+15 December 2026
+Each part will be reviewed and tested by BAIF before acceptance.
+4. Cost, Payment and Maintenance
+Development cost: ₹35,000 (one-time).
+Milestone | Payment
+Milestone
+Payment
+Upon signing the ToR – 40% | ₹14,000
+Upon signing the ToR – 40%
+₹14,000
+Upon completion and acceptance of Part 1 – 30% | ₹10,500
+Upon completion and acceptance of Part 1 – 30%
+₹10,500
+Upon completion and final approval of the application – 30% | ₹10,500
+Upon completion and final approval of the application – 30%
+₹10,500
+Total | ₹35,000
+Total
+₹35,000
+A complimentary 15-day testing period will follow live deployment, followed by a compulsory three-month maintenance period at ₹8,000 per month, covering virtual server monitoring, database health, and bug fixing. New features and additional development will be charged separately, subject to prior agreement. Third-party recurring expenses and approved development-related travel costs will be borne by BAIF as per the ToR.
+5. ToR Validity and Re-Approval
+As Swayamshree Project 1.0 is scheduled to conclude in October 2026, this ToR shall be valid until 31 October 2026. The ToR will be submitted for approval again in November 2026 to continue the assignment and cover the remaining development work, modifications, and enhancements, as required.
+6. Recommendation
+Considering the project’s operational requirements, the developer’s technical experience and familiarity with BAIF’s internal systems, and the proposed development cost, the assignment for developing the HR MIS Application is recommended to be entrusted to Mayank Raj, subject to the scope, timelines, payment terms, maintenance obligations, and other conditions specified in the ToR. All deliverables shall be subject to BAIF’s review and approval.
+ | Name & Position | Sign
+Name & Position
+Sign
+Proposed by | Armi Patel (Senior Project Officer) | 
+Proposed by
+Armi Patel (Senior Project Officer)
+ | Aadarsh Bhalgamiya (M& E Manager SSP) | 
+Aadarsh Bhalgamiya (M& E Manager SSP)
+Reviewed by | Ravikant Kumar (Senior Programme Manager) | 
+Reviewed by
+Ravikant Kumar (Senior Programme Manager)
+ | Shweta V D (Associate Programme Manager) | 
+Shweta V D (Associate Programme Manager)
+Recommended by | Jayanti Mori (Joint Regional Director) | 
+Recommended by
+Jayanti Mori (Joint Regional Director)
+ANNEXURE – I
+HR MIS Technical Specifications & Feature Scope Matrix
+Sr | Page | Module | Sub-Module / Form | Key Logic / Workflow | Cond. Logic | Dep.Dropdown | GPS | Photo | Offline | Report | Complexity
+Sr
+Page
+Module
+Sub-Module / Form
+Key Logic / Workflow
+Cond. Logic
+Dep.Dropdown
+GPS
+Photo
+Offline
+Report
+Complexity
+1 | Profile Entry | Employee Master | Employee Profile Form | Creates the master employee record, including Employee ID, name, designation, department, project/programme, district, block, joining date, employment type, qualification, contact details and reporting manager. The record is linked to all applicable HR forms. | Yes | Yes | No | Yes | No | Yes | Moderate
+1
+Profile Entry
+Employee Master
+Employee Profile Form
+Creates the master employee record, including Employee ID, name, designation, department, project/programme, district, block, joining date, employment type, qualification, contact details and reporting manager. The record is linked to all applicable HR forms.
+Yes
+Yes
+No
+Yes
+No
+Yes
+Moderate
+2 | Attendance | Attendance Management | GPS-based Check-in / Check-out | Records employee attendance with date, time, attendance type and GPS location to distinguish office and field attendance. | Yes | Yes | Yes | No | Yes | Yes | High
+2
+Attendance
+Attendance Management
+GPS-based Check-in / Check-out
+Records employee attendance with date, time, attendance type and GPS location to distinguish office and field attendance.
+Yes
+Yes
+Yes
+No
+Yes
+Yes
+High
+3 | Activities | Field Visit | Field Visit Form | Captures visit date, location, village, purpose, activity undertaken, beneficiary/institution visited, persons met and visit outcome. | Yes | Yes | Yes | Yes | Yes | Yes | High
+3
+Activities
+Field Visit
+Field Visit Form
+Captures visit date, location, village, purpose, activity undertaken, beneficiary/institution visited, persons met and visit outcome.
+Yes
+Yes
+Yes
+Yes
+Yes
+Yes
+High
+ |  | Daily Activity | Daily Activity Reporting Form | Records daily activities, activity type, date, duration, location, project/programme and output. Entries are automatically linked to the employee and used to generate date-wise activity reports. | Yes | Yes | Yes | Yes | Yes | Yes | High
+Daily Activity
+Daily Activity Reporting Form
+Records daily activities, activity type, date, duration, location, project/programme and output. Entries are automatically linked to the employee and used to generate date-wise activity reports.
+Yes
+Yes
+Yes
+Yes
+Yes
+Yes
+High
+ |  | Tour Management | Tour Plan Form | Enables employees to submit tour plans with purpose, destination, dates, duration and planned activities for reporting manager approval or rejection. | Yes | Yes | No | No | Yes | Yes | Moderate
+Tour Management
+Tour Plan Form
+Enables employees to submit tour plans with purpose, destination, dates, duration and planned activities for reporting manager approval or rejection.
+Yes
+Yes
+No
+No
+Yes
+Yes
+Moderate
+ |  | Tour Management | Tour Report Form | Records actual tour activities, places visited, outcomes and applicable expenses against the approved tour plan. | Yes | Yes | Yes | Yes | Yes | Yes | High
+Tour Management
+Tour Report Form
+Records actual tour activities, places visited, outcomes and applicable expenses against the approved tour plan.
+Yes
+Yes
+Yes
+Yes
+Yes
+Yes
+High
+4 | Leave | Leave Management | Leave Application Form | Captures leave type, dates, duration and reason. Submissions follow the approval workflow, and approved leave updates leave history and balance, where applicable. | Yes | Yes | No | No | Yes | Yes | Moderate
+4
+Leave
+Leave Management
+Leave Application Form
+Captures leave type, dates, duration and reason. Submissions follow the approval workflow, and approved leave updates leave history and balance, where applicable.
+Yes
+Yes
+No
+No
+Yes
+Yes
+Moderate
+ |  | Leave Management | Leave Balance Regularisation / Cancellation | Allows employees to request regularisation or cancellation of existing leave. Approved changes update the leave record and maintain transaction history. | Yes | Yes | No | No | Yes | Yes | Moderate
+Leave Management
+Leave Balance Regularisation / Cancellation
+Allows employees to request regularisation or cancellation of existing leave. Approved changes update the leave record and maintain transaction history.
+Yes
+Yes
+No
+No
+Yes
+Yes
+Moderate
+5 | Training | Training Management | Training Need / Nomination Form | Records employee training needs and nominations based on role, competency gaps, programme requirements or manager recommendations. | Yes | Yes | No | Yes | Yes | Yes | Moderate
+5
+Training
+Training Management
+Training Need / Nomination Form
+Records employee training needs and nominations based on role, competency gaps, programme requirements or manager recommendations.
+Yes
+Yes
+No
+Yes
+Yes
+Yes
+Moderate
+ |  | Training Management | Training Participation / Record | Maintains employee-wise training records, including training title, organiser, date, duration, location, participation, completion and certificate details. | Yes | Yes | No | Yes | Yes | Yes | Moderate
+Training Management
+Training Participation / Record
+Maintains employee-wise training records, including training title, organiser, date, duration, location, participation, completion and certificate details.
+Yes
+Yes
+No
+Yes
+Yes
+Yes
+Moderate
+6 | Performance | KRA / Performance | KRA Setting Form | Assigns employee KRAs linked to role, project/programme, measurable targets and review period, subject to manager confirmation. | Yes | Yes | No | No | Yes | Yes | High
+6
+Performance
+KRA / Performance
+KRA Setting Form
+Assigns employee KRAs linked to role, project/programme, measurable targets and review period, subject to manager confirmation.
+Yes
+Yes
+No
+No
+Yes
+Yes
+High
+ |  | KRA / Performance | KRA Achievement / Review Form | Enables employees to submit periodic achievements against assigned KRAs and allows reporting managers to review achievements and record comments or scores. | Yes | Yes | No | Yes | Yes | Yes | High
+KRA / Performance
+KRA Achievement / Review Form
+Enables employees to submit periodic achievements against assigned KRAs and allows reporting managers to review achievements and record comments or scores.
+Yes
+Yes
+No
+Yes
+Yes
+Yes
+High
+7 | Work Planning | Work Plan | Weekly / Monthly Work Plan | Enables employees to prepare periodic plans with activities, targets, locations, timelines and expected outputs for manager review and approval, where required. | Yes | Yes | No | No | Yes | Yes | Moderate
+7
+Work Planning
+Work Plan
+Weekly / Monthly Work Plan
+Enables employees to prepare periodic plans with activities, targets, locations, timelines and expected outputs for manager review and approval, where required.
+Yes
+Yes
+No
+No
+Yes
+Yes
+Moderate
+ |  | Task Management | Task Assignment / Tracking | Allows authorised managers to assign tasks with descriptions, priorities, due dates and expected outputs. Employees update task status, and managers monitor completion and overdue tasks. | Yes | Yes | No | Yes | Yes | Yes | High
+Task Management
+Task Assignment / Tracking
+Allows authorised managers to assign tasks with descriptions, priorities, due dates and expected outputs. Employees update task status, and managers monitor completion and overdue tasks.
+Yes
+Yes
+No
+Yes
+Yes
+Yes
+High
+8 | Programme Linkage | Employee Programme Mapping | Employee–Project / Programme Mapping | Maps employees to assigned projects/programmes and geographical areas. Relevant employee activities are linked to the applicable project, district and block. | Yes | Yes | No | No | No | Yes | Moderate
+8
+Programme Linkage
+Employee Programme Mapping
+Employee–Project / Programme Mapping
+Maps employees to assigned projects/programmes and geographical areas. Relevant employee activities are linked to the applicable project, district and block.
+Yes
+Yes
+No
+No
+No
+Yes
+Moderate
+ |  | Beneficiary / Institution Linkage | Beneficiary / SHG / FPO Mapping | Enables employees to link programme activities with relevant beneficiaries, SHGs, FPOs and community institutions using available master records. | Yes | Yes | No | No | Yes | Yes | High
+Beneficiary / Institution Linkage
+Beneficiary / SHG / FPO Mapping
+Enables employees to link programme activities with relevant beneficiaries, SHGs, FPOs and community institutions using available master records.
+Yes
+Yes
+No
+No
+Yes
+Yes
+High
+9 | Meetings | Stakeholder Meeting | External / Convergence Meeting Form | Captures meetings with government departments, CSR partners, NGOs, financial institutions and other stakeholders, including date, location, participants, purpose and outcomes. | Yes | Yes | Yes | Yes | Yes | Yes | Moderate
+9
+Meetings
+Stakeholder Meeting
+External / Convergence Meeting Form
+Captures meetings with government departments, CSR partners, NGOs, financial institutions and other stakeholders, including date, location, participants, purpose and outcomes.
+Yes
+Yes
+Yes
+Yes
+Yes
+Yes
+Moderate
+ |  | Internal Meeting | Meeting & Action Point Form | Records meeting agenda, participants, decisions, action points, responsible employees, due dates and closure status. | Yes | Yes | No | Yes | Yes | Yes | Moderate
+Internal Meeting
+Meeting & Action Point Form
+Records meeting agenda, participants, decisions, action points, responsible employees, due dates and closure status.
+Yes
+Yes
+No
+Yes
+Yes
+Yes
+Moderate
+10 | Employee HR | Employee Self-Assessment | Self-Assessment Form | Enables employees to submit periodic self-assessments against assigned KRAs, activities and achievements, including self-rating and comments, for manager review. | Yes | Yes | No | Yes | Yes | Yes | High
+10
+Employee HR
+Employee Self-Assessment
+Self-Assessment Form
+Enables employees to submit periodic self-assessments against assigned KRAs, activities and achievements, including self-rating and comments, for manager review.
+Yes
+Yes
+No
+Yes
+Yes
+Yes
+High
+11 | HR Documents | Document Management | Employee Document Upload | Supports uploading and maintaining appointment letters, contracts, certificates, training records, appraisal documents and other approved HR records, with permission-based access. | Yes | Yes | No | Yes | Yes | Yes | Moderate
+11
+HR Documents
+Document Management
+Employee Document Upload
+Supports uploading and maintaining appointment letters, contracts, certificates, training records, appraisal documents and other approved HR records, with permission-based access.
+Yes
+Yes
+No
+Yes
+Yes
+Yes
+Moderate
+12 | Joining / Onboarding | Employee Onboarding | Joining Checklist Form | Captures joining details, required documents, induction completion, role assignment, project mapping and reporting manager allocation before employee activation. | Yes | Yes | No | Yes | Yes | Yes | Moderate
+12
+Joining / Onboarding
+Employee Onboarding
+Joining Checklist Form
+Captures joining details, required documents, induction completion, role assignment, project mapping and reporting manager allocation before employee activation.
+Yes
+Yes
+No
+Yes
+Yes
+Yes
+Moderate
+13 | Exit Management | Employee Exit | Resignation / Exit Form | Records resignation date, notice period, handover, asset return, departmental/financial/administrative clearance, exit interview and final closure. | Yes | Yes | No | Yes | Yes | Yes | Moderate
+13
+Exit Management
+Employee Exit
+Resignation / Exit Form
+Records resignation date, notice period, handover, asset return, departmental/financial/administrative clearance, exit interview and final closure.
+Yes
+Yes
+No
+Yes
+Yes
+Yes
+Moderate
+14 | HR Compliance | Submission Compliance | HR MIS Compliance Entry | Tracks mandatory submissions, including attendance, daily activities, work plans, tour reports and other defined requirements. Identifies pending submissions and supports reminders and compliance monitoring. | Yes | Yes | No | No | Yes | Yes | High
+14
+HR Compliance
+Submission Compliance
+HR MIS Compliance Entry
+Tracks mandatory submissions, including attendance, daily activities, work plans, tour reports and other defined requirements. Identifies pending submissions and supports reminders and compliance monitoring.
+Yes
+Yes
+No
+No
+Yes
+Yes
+High
+15 | Reports | Employee Activity Report | Employee-wise Activity Report | Automatically generates employee-wise and date-wise reports from Daily Activity, Field Visit, Tour and other applicable activity entries, with filters and download options. No separate report entry is required. | Yes | Yes | No | No | No | Yes | High
+15
+Reports
+Employee Activity Report
+Employee-wise Activity Report
+Automatically generates employee-wise and date-wise reports from Daily Activity, Field Visit, Tour and other applicable activity entries, with filters and download options. No separate report entry is required.
+Yes
+Yes
+No
+No
+No
+Yes
+High
+ |  | Attendance Report | Attendance & Working Days Report | Generates reports covering working days, attendance, absence, late attendance, field attendance and regularisation status from attendance records. | Yes | Yes | No | No | No | Yes | High
+Attendance Report
+Attendance & Working Days Report
+Generates reports covering working days, attendance, absence, late attendance, field attendance and regularisation status from attendance records.
+Yes
+Yes
+No
+No
+No
+Yes
+High
+ |  | Leave Report | Leave Utilisation Report | Generates employee-wise, project-wise and period-wise leave reports based on approved leave records, leave utilisation and available balances. | Yes | Yes | No | No | No | Yes | Moderate
+Leave Report
+Leave Utilisation Report
+Generates employee-wise, project-wise and period-wise leave reports based on approved leave records, leave utilisation and available balances.
+Yes
+Yes
+No
+No
+No
+Yes
+Moderate
+ |  | Tour Report | Tour & Field Movement Report | Generates reports from approved tour plans and submitted tour reports, including employee-wise visits, locations, activities and outcomes. | Yes | Yes | No | No | No | Yes | High
+Tour Report
+Tour & Field Movement Report
+Generates reports from approved tour plans and submitted tour reports, including employee-wise visits, locations, activities and outcomes.
+Yes
+Yes
+No
+No
+No
+Yes
+High
+ |  | Training Report | Employee Training Report | Generates employee-wise training history, including topic, organiser, duration, participation and completion status, with period and project filters. | Yes | Yes | No | No | No | Yes | Moderate
+Training Report
+Employee Training Report
+Generates employee-wise training history, including topic, organiser, duration, participation and completion status, with period and project filters.
+Yes
+Yes
+No
+No
+No
+Yes
+Moderate
+ |  | KRA / Performance Report | Performance Report | Generates employee-wise KRA reports based on assigned targets, recorded achievements, review periods and manager assessments. | Yes | Yes | No | No | No | Yes | High
+KRA / Performance Report
+Performance Report
+Generates employee-wise KRA reports based on assigned targets, recorded achievements, review periods and manager assessments.
+Yes
+Yes
+No
+No
+No
+Yes
+High
+ |  | HR MIS Export | Data Export / Download | Allows authorised users to filter HR MIS data by module, project, geography, employee and date range, and download reports in Excel/PDF format. | Yes | Yes | No | No | No | Yes | Moderate
+HR MIS Export
+Data Export / Download
+Allows authorised users to filter HR MIS data by module, project, geography, employee and date range, and download reports in Excel/PDF format.
+Yes
+Yes
+No
+No
+No
+Yes
+Moderate
+16 | User Management | Role & Access | User Role / Permission Form | Provides role-based access for employees, managers, HR, state/district/block teams and senior management, restricting access by module, project and geography. | Yes | Yes | No | No | No | Yes | Moderate
+16
+User Management
+Role & Access
+User Role / Permission Form
+Provides role-based access for employees, managers, HR, state/district/block teams and senior management, restricting access by module, project and geography.
+Yes
+Yes
+No
+No
+No
+Yes
+Moderate
+ |  | Audit Trail | System Activity Log | Automatically records critical system actions, including creation, modification, approval and rejection, with user ID, date/time, action and record ID for authorised audit review. | Yes | Yes | No | No | No | Yes | Moderate
+Audit Trail
+System Activity Log
+Automatically records critical system actions, including creation, modification, approval and rejection, with user ID, date/time, action and record ID for authorised audit review.
+Yes
+Yes
+No
+No
+No
+Yes
+Moderate
+Important points for the developer
+Conditional Logic and Dependent Dropdowns: These should be implemented wherever data depends on employee profile, project/programme, district, block, approval status or previously selected records.
+GPS and Photo Capture: GPS should be enabled for attendance and applicable field activities. Photo capture should be required only where supporting evidence is needed.
+Offline Functionality: Offline entry and later synchronisation should be confirmed for field-critical forms, including attendance, field visits and daily activities. Final offline scope should be agreed with BAIF.
+Reports: Reports should be generated automatically from submitted records; users should not need to enter the same information again in a separate report form.
+Access and Data Security: Employee documents, performance records, approvals and HR data should be accessible only to authorised users.
+Complexity and Scope: Complexity ratings and functionality flags are indicative for planning purposes and should be finalised jointly by BAIF and the developer before development begins.
