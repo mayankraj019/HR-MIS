@@ -3,7 +3,7 @@
 import React from "react";
 import { UserRole, ROLES } from "@/types/roles";
 import { SyncStatus } from "@/types/ui";
-import { Bell, Shield, Menu } from "lucide-react";
+import { Bell, Shield } from "lucide-react";
 
 interface TopHeaderProps {
   currentRole: UserRole;
@@ -30,7 +30,7 @@ export function TopHeader({
 
   return (
     <header className="sticky top-0 z-30 h-20 w-full bg-white border-b border-[#E2E8F0] px-4 sm:px-6 flex items-center justify-between gap-4 shadow-[0_1px_2px_0_rgba(18,47,83,0.03)] shrink-0 select-none">
-      {/* Left Brand Area: BAIF Logo + (when collapsed) Sidebar Reopen Toggle */}
+      {/* Left Brand Area: BAIF Logo */}
       <div className="flex items-center gap-3 shrink-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -40,18 +40,6 @@ export function TopHeader({
           height={64}
           className="h-[60px] w-auto max-w-[150px] object-contain shrink-0"
         />
-
-        {onToggleSidebar && !isSidebarOpen && (
-          <button
-            type="button"
-            onClick={onToggleSidebar}
-            aria-label="Open sidebar"
-            title="Open sidebar"
-            className="hidden md:flex p-1.5 rounded-md text-[#64748B] hover:text-[#122F53] hover:bg-[#EAF1F8] border border-[#E2E8F0] shadow-sm transition-colors shrink-0 cursor-pointer"
-          >
-            <Menu className="w-4 h-4 text-[#122F53]" />
-          </button>
-        )}
 
         {pageTitle && (
           <div className="hidden lg:flex items-center text-left pl-3 border-l border-[#E2E8F0]">
