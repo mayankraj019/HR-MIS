@@ -22,6 +22,9 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+import { AuthProvider } from "@/context/AuthContext";
+import { SyncProvider } from "@/context/SyncContext";
+
 export default function RootLayout({
   children,
 }: {
@@ -30,7 +33,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased bg-[#F8FAFC] text-[#122F53] min-h-screen">
-        {children}
+        <AuthProvider>
+          <SyncProvider>{children}</SyncProvider>
+        </AuthProvider>
       </body>
     </html>
   );

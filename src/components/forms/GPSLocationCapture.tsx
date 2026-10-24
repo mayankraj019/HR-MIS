@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { MapPin, CheckCircle2, AlertTriangle, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import { PlatformBridge } from "@/lib/platform/bridge";
+
 interface GPSLocationCaptureProps {
   label?: string;
   required?: boolean;
@@ -23,44 +25,26 @@ export function GPSLocationCapture({
   const [isCapturing, setIsCapturing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const captureLocation = () => {
+  const captureLocation = async () => {
     setIsCapturing(true);
     setError(null);
 
-    if (typeof window === "undefined" || !("geolocation" in navigator)) {
-      setError("Hardware geolocation is not supported on this device/browser.");
+    try {
+      const geo = await PlatformBridge.getCurrentLocation();
+      const coord: GPSCoordinate = {
+        latitude: Number(geo.latitude.toFixed(6)),
+        longitude: Number(geo.longitude.toFixed(6)),
+        accuracyMeters: Math.round(geo.accuracy),
+        timestamp: geo.timestamp,
+      };
+      setCoordinate(coord);
       setIsCapturing(false);
-      return;
+      onLocationCaptured?.(coord);
+    } catch (err: unknown) {
+      setIsCapturing(false);
+      const message = err instanceof Error ? err.message : "Failed to obtain GNSS location fix.";
+      setError(message);
     }
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const coord: GPSCoordinate = {
-          latitude: Number(position.coords.latitude.toFixed(6)),
-          longitude: Number(position.coords.longitude.toFixed(6)),
-          accuracyMeters: Math.round(position.coords.accuracy),
-          timestamp: position.timestamp,
-        };
-        setCoordinate(coord);
-        setIsCapturing(false);
-        onLocationCaptured?.(coord);
-      },
-      (err) => {
-        setIsCapturing(false);
-        if (err.code === 1) {
-          setError("Location permission was denied. Please enable GPS permissions in device settings.");
-        } else if (err.code === 2) {
-          setError("Location unavailable. Ensure device GNSS receiver is turned on and clear of obstacles.");
-        } else {
-          setError(`GPS Timeout (${err.message}). Retrying outdoors is recommended.`);
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 0,
-      }
-    );
   };
 
   const getAccuracyBadge = (acc: number) => {

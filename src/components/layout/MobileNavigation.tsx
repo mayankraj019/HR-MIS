@@ -37,14 +37,19 @@ export function MobileNavigation({
       title: "Attendance",
       href: "/attendance",
       icon: <MapPin className="w-5 h-5 text-emerald-600" />,
-      allowedRoles: ["EMPLOYEE", "REPORTING_MANAGER"],
+      allowedRoles: ["EMPLOYEE", "BLOCK_MANAGER", "DISTRICT_MANAGER"] as UserRole[],
     },
     {
       id: "visits",
       title: "Field Visit",
       href: "/activities/field-visits",
       icon: <Footprints className="w-5 h-5 text-sky-600" />,
-      allowedRoles: ["EMPLOYEE", "REPORTING_MANAGER", "PROJECT_COORDINATOR"],
+      allowedRoles: [
+        "EMPLOYEE",
+        "BLOCK_MANAGER",
+        "DISTRICT_MANAGER",
+        "PROGRAMME_MANAGER",
+      ] as UserRole[],
     },
     {
       id: "approvals",
@@ -52,14 +57,28 @@ export function MobileNavigation({
       href: "/approvals",
       icon: <CheckSquare className="w-5 h-5 text-amber-500" />,
       badge: 3,
-      allowedRoles: ["REPORTING_MANAGER", "HR_ADMIN", "PROJECT_COORDINATOR"],
+      allowedRoles: [
+        "BLOCK_MANAGER",
+        "DISTRICT_MANAGER",
+        "PROGRAMME_MANAGER",
+        "STATE_MANAGER",
+        "SUPER_ADMIN",
+      ] as UserRole[],
     },
     {
       id: "leave",
       title: "Leave",
       href: "/leave",
       icon: <CalendarDays className="w-5 h-5 text-rose-600" />,
-      allowedRoles: ["EMPLOYEE"],
+      allowedRoles: [
+        "EMPLOYEE",
+        "BLOCK_MANAGER",
+        "DISTRICT_MANAGER",
+        "PROGRAMME_MANAGER",
+        "STATE_MANAGER",
+        "MIS_MANAGER",
+        "SUPER_ADMIN",
+      ] as UserRole[],
     },
   ];
 

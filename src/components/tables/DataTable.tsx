@@ -9,7 +9,6 @@ import {
   ArrowUpDown,
   Download,
   Search,
-  Filter,
 } from "lucide-react";
 
 export interface Column<T> {

@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { UserRole } from "@/types/roles";
-import { SyncStatus } from "@/types/ui";
+import { useAuth } from "@/context/AuthContext";
+import { useSync } from "@/context/SyncContext";
 import { DesktopSidebar } from "./DesktopSidebar";
 import { TopHeader } from "./TopHeader";
 import { MobileNavigation } from "./MobileNavigation";
@@ -10,7 +12,6 @@ import { SyncStatusIndicator } from "@/components/ui/SyncStatusIndicator";
 import { Modal } from "@/components/ui/Modal";
 import { NAVIGATION_GROUPS } from "@/config/navigation";
 import { ROLES } from "@/types/roles";
-import { Button } from "@/components/ui/Button";
 import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,38 +26,50 @@ export function AppShell({
   initialRole = "EMPLOYEE",
   pageTitle,
 }: AppShellProps) {
-  const [currentRole, setCurrentRole] = useState<UserRole>(initialRole);
-  const [currentPath, setCurrentPath] = useState<string>("/dashboard");
+  const router = useRouter();
+  const pathname = usePathname();
+  const { activeRole: authRole, setActiveRole } = useAuth();
+  const { syncStatus, pendingCount, syncNow, lastSyncedAt } = useSync();
+
+  const [currentRole, setCurrentRole] = useState<UserRole>(authRole || initialRole);
+  const [currentPath, setCurrentPath] = useState<string>(pathname || "/dashboard");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [syncStatus, setSyncStatus] = useState<SyncStatus>("SYNCED");
-  const [pendingCount, setPendingCount] = useState<number>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleSyncTrigger = () => {
-    setSyncStatus("SYNCING");
-    setTimeout(() => {
-      setSyncStatus("SYNCED");
-      setPendingCount(0);
-    }, 1500);
+  useEffect(() => {
+    if (authRole) {
+      setCurrentRole(authRole);
+    }
+  }, [authRole]);
+
+  useEffect(() => {
+    if (pathname) {
+      setCurrentPath(pathname);
+    }
+  }, [pathname]);
+
+  const handleRoleChange = (role: UserRole) => {
+    setCurrentRole(role);
+    setActiveRole(role);
   };
 
-  const handleToggleOffline = () => {
-    if (syncStatus === "OFFLINE") {
-      setSyncStatus("SYNCED");
-      setPendingCount(0);
-    } else {
-      setSyncStatus("OFFLINE");
-      setPendingCount(3);
-    }
+  const handleNavigate = (path: string) => {
+    setCurrentPath(path);
+    router.push(path);
+  };
+
+  const handleSyncTrigger = () => {
+    syncNow();
   };
 
   return (
     <div className="flex flex-col h-screen w-full bg-[#F8FAFC] overflow-hidden font-sans text-[#122F53]">
-      {/* Offline sticky warning banner (if offline) */}
-      {syncStatus === "OFFLINE" && (
+      {/* Sticky Sync / Offline Banner if not fully synced */}
+      {syncStatus !== "SYNCED" && (
         <SyncStatusIndicator
-          status="OFFLINE"
+          status={syncStatus}
           pendingCount={pendingCount}
+          lastSyncedAt={lastSyncedAt ?? undefined}
           onSyncTrigger={handleSyncTrigger}
         />
       )}
@@ -64,7 +77,7 @@ export function AppShell({
       {/* Global Header spanning full width */}
       <TopHeader
         currentRole={currentRole}
-        onRoleChange={(r) => setCurrentRole(r)}
+        onRoleChange={handleRoleChange}
         syncStatus={syncStatus}
         pendingSyncCount={pendingCount}
         onSyncTrigger={handleSyncTrigger}
@@ -85,7 +98,7 @@ export function AppShell({
           <DesktopSidebar
             currentRole={currentRole}
             currentPath={currentPath}
-            onNavigate={(path) => setCurrentPath(path)}
+            onNavigate={handleNavigate}
             onCloseSidebar={() => setIsSidebarOpen(false)}
           />
         </div>
@@ -111,21 +124,15 @@ export function AppShell({
           )}
         >
           <div className="max-w-6xl mx-auto w-full space-y-4">
-            {/* Status / Quick Action */}
+            {/* Real-time Sync Status Pill */}
             <div className="flex items-center justify-end">
-              <Button
-                size="sm"
-                onClick={handleToggleOffline}
-                className={cn(
-                  "h-7 px-3 text-xs font-bold transition-all shadow-xs gap-1.5 cursor-pointer",
-                  syncStatus === "OFFLINE"
-                    ? "bg-[#B45309] hover:bg-[#92400E] text-white border border-[#B45309]"
-                    : "bg-[#15803D] hover:bg-[#166534] text-white border border-[#15803D]"
-                )}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                {syncStatus === "OFFLINE" ? "Offline" : "Online"}
-              </Button>
+              <SyncStatusIndicator
+                status={syncStatus}
+                pendingCount={pendingCount}
+                lastSyncedAt={lastSyncedAt ?? undefined}
+                onSyncTrigger={handleSyncTrigger}
+                isCompact
+              />
             </div>
 
             {children}
@@ -136,7 +143,7 @@ export function AppShell({
         <MobileNavigation
           currentRole={currentRole}
           currentPath={currentPath}
-          onNavigate={(path) => setCurrentPath(path)}
+          onNavigate={handleNavigate}
           onOpenMenu={() => setMobileMenuOpen(true)}
         />
       </div>
@@ -161,7 +168,7 @@ export function AppShell({
                     <button
                       key={item.id}
                       onClick={() => {
-                        setCurrentPath(item.href);
+                        handleNavigate(item.href);
                         setMobileMenuOpen(false);
                       }}
                       className="w-full text-left px-3 py-2 text-xs font-medium text-[#122F53] hover:bg-[#EAF1F8] rounded-md flex items-center justify-between transition-colors"

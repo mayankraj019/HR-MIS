@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
-import { Button } from "./Button";
 
 export interface ModalProps {
   isOpen: boolean;

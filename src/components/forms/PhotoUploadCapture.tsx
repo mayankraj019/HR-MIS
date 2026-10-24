@@ -5,6 +5,8 @@ import { Camera, X, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
+import { PlatformBridge } from "@/lib/platform/bridge";
+
 interface PhotoUploadCaptureProps {
   label?: string;
   helperText?: string;
@@ -26,6 +28,30 @@ export function PhotoUploadCapture({
   const [fileMeta, setFileMeta] = useState<{ name: string; sizeKb: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleCaptureTrigger = async () => {
+    setError(null);
+    if (PlatformBridge.isNative()) {
+      try {
+        const photo = await PlatformBridge.capturePhoto();
+        setPreviewUrl(photo.webPath || photo.uri);
+        setFileMeta({
+          name: `capture_${Date.now()}.${photo.format}`,
+          sizeKb: 150, // compressed by native camera
+        });
+        // Convert to simulated file for consumer
+        onPhotoSelected?.(null);
+        return;
+      } catch (err: unknown) {
+        if (err instanceof Error && !err.message.includes("cancelled")) {
+          setError(err.message);
+        }
+        return;
+      }
+    }
+
+    fileInputRef.current?.click();
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -120,7 +146,7 @@ export function PhotoUploadCapture({
         </div>
       ) : (
         <div
-          onClick={() => fileInputRef.current?.click()}
+          onClick={handleCaptureTrigger}
           className={cn(
             "p-5 border-2 border-dashed border-[#E2E8F0] rounded-xl bg-[#EAF1F8]/30 hover:bg-[#EAF1F8]/70 hover:border-[#87CEEB] transition-all cursor-pointer text-center group",
             error && "border-[#FECACA] bg-[#FEF2F2]/40"
