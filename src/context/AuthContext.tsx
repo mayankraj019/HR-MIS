@@ -68,15 +68,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const resolveEmployeeProfile = useCallback(async (currentUser: User) => {
     try {
       setErrorMessage(null);
+
+      // 1. Optimistic Fast Path: Check if cached profile exists to authenticate INSTANTLY (0ms)
+      if (typeof window !== "undefined") {
+        const cachedRaw = localStorage.getItem(`baif_emp_profile_${currentUser.id}`);
+        if (cachedRaw) {
+          try {
+            const cachedEmployee = JSON.parse(cachedRaw) as EmployeeRecord;
+            if (cachedEmployee.is_active && VALID_ROLES.has(cachedEmployee.primary_role)) {
+              setEmployee(cachedEmployee);
+              setRole(cachedEmployee.primary_role);
+              setActiveRoleState(cachedEmployee.primary_role);
+              setStatus("AUTHENTICATED");
+            }
+          } catch {
+            // continue to query
+          }
+        }
+      }
+
       let data: unknown = null;
       let queryError: { message?: string } | null = null;
 
       try {
-        const res = await supabase
+        const queryPromise = supabase
           .from("employees")
           .select("*")
           .eq("user_id", currentUser.id)
           .maybeSingle();
+
+        const timeoutPromise = new Promise<{ data: null; error: { message: string } }>((resolve) =>
+          setTimeout(() => resolve({ data: null, error: { message: "Query timeout" } }), 3000)
+        );
+
+        const res = await Promise.race([queryPromise, timeoutPromise]);
         data = res.data;
         queryError = res.error;
       } catch (networkErr: unknown) {
@@ -179,9 +204,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
+    // Fast synchronous cache inspection on mount (0ms resolution)
+    if (typeof window !== "undefined") {
+      try {
+        const rawToken = localStorage.getItem("baif_hrmis_auth_token");
+        if (!rawToken) {
+          // Definitely not logged in -> immediately unauthenticated (0ms)
+          setStatus("UNAUTHENTICATED");
+        } else {
+          // Token in storage -> check for cached profile (0ms)
+          const parsed = JSON.parse(rawToken);
+          const userId = parsed?.user?.id || parsed?.currentSession?.user?.id;
+          if (userId) {
+            const cachedProfile = localStorage.getItem(`baif_emp_profile_${userId}`);
+            if (cachedProfile) {
+              const cachedEmployee = JSON.parse(cachedProfile) as EmployeeRecord;
+              if (cachedEmployee.is_active && VALID_ROLES.has(cachedEmployee.primary_role)) {
+                setEmployee(cachedEmployee);
+                setRole(cachedEmployee.primary_role);
+                setActiveRoleState(cachedEmployee.primary_role);
+                setStatus("AUTHENTICATED");
+              }
+            }
+          }
+        }
+      } catch {
+        // Continue with normal async flow
+      }
+    }
+
     async function initSession() {
       try {
-        const { data: sessionData, error } = await supabase.auth.getSession();
+        const sessionPromise = supabase.auth.getSession();
+        const timeoutPromise = new Promise<{ data: { session: null }; error: null }>((resolve) =>
+          setTimeout(() => resolve({ data: { session: null }, error: null }), 2500)
+        );
+
+        const { data: sessionData, error } = await Promise.race([sessionPromise, timeoutPromise]);
         if (!mounted) return;
 
         if (error) {
@@ -228,8 +287,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
-        await resolveEmployeeProfile(newSession.user);
+      if (
+        event === "INITIAL_SESSION" ||
+        event === "SIGNED_IN" ||
+        event === "TOKEN_REFRESHED" ||
+        event === "USER_UPDATED"
+      ) {
+        if (newSession?.user) {
+          await resolveEmployeeProfile(newSession.user);
+        }
       }
     });
 

@@ -18,6 +18,22 @@ export default function RootPage() {
     }
   }, [status, router]);
 
+  // Fast-path safety fallback: never stall on verifying spinner for more than 1 second
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (typeof window !== "undefined") {
+        const token = localStorage.getItem("baif_hrmis_auth_token");
+        if (token) {
+          router.replace("/dashboard");
+        } else {
+          router.replace("/login");
+        }
+      }
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [router]);
+
   // If in a non-standard auth state (UNLINKED, INACTIVE, INVALID_ROLE, PROFILE_ERROR),
   // ProtectedRoute will render the appropriate diagnostic state with a Sign Out option.
   if (
