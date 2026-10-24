@@ -475,14 +475,14 @@ function LoginFormContent() {
             ) : (
               /* Standard Sign-In Form */
               <div className="space-y-4 text-left">
-                {/* Sleek 1-Line Quick Demo Role Selector */}
+                {/* Sleek 1-Line Quick Role Selector */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 bg-gradient-to-r from-[#F8FAFC] to-[#F1F5F9] border border-[#CBD5E1] rounded-xl shadow-xs">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[#122F53] shrink-0">
                     <Shield className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                    <span>Quick Demo Login:</span>
+                    <span>Quick Role Select:</span>
                   </div>
                   <select
-                    id="demo-role-select"
+                    id="role-select"
                     value={selectedRoleOption || ""}
                     onChange={(e) => {
                       const selected = LOGIN_OPTIONS.find((opt) => opt.role === e.target.value);
