@@ -569,11 +569,6 @@ function LoginFormContent() {
                     </div>
                   </div>
 
-                  {/* Security & Role Verification Notice */}
-                  <div className="p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-[11px] text-[#475569] flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[#1D4ED8] shrink-0" />
-                    <span>Role access and operational scope are securely verified from your employee master record.</span>
-                  </div>
 
                   <Button
                     type="submit"
