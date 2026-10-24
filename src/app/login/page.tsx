@@ -21,6 +21,8 @@ import {
   ChevronUp,
   Shield,
   HelpCircle,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { env } from "@/config/env";
 import { cn } from "@/lib/utils";
@@ -109,6 +111,7 @@ function LoginFormContent() {
   // Core Login State
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -125,7 +128,9 @@ function LoginFormContent() {
   // New Password Setting State (from recovery link)
   const isRecoveryMode = searchParams.get("type") === "recovery";
   const [newPassword, setNewPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [updatePasswordLoading, setUpdatePasswordLoading] = useState(false);
   const [updatePasswordSuccess, setUpdatePasswordSuccess] = useState(false);
   const [updatePasswordError, setUpdatePasswordError] = useState<string | null>(null);
@@ -135,7 +140,9 @@ function LoginFormContent() {
   const [reqFullName, setReqFullName] = useState("");
   const [reqEmail, setReqEmail] = useState("");
   const [reqPassword, setReqPassword] = useState("");
+  const [showReqPassword, setShowReqPassword] = useState(false);
   const [reqConfirmPassword, setReqConfirmPassword] = useState("");
+  const [showReqConfirmPassword, setShowReqConfirmPassword] = useState(false);
   const [reqRole, setReqRole] = useState<UserRole>("EMPLOYEE");
   const [requestLoading, setRequestLoading] = useState(false);
   const [requestSuccess, setRequestSuccess] = useState(false);
@@ -399,29 +406,55 @@ function LoginFormContent() {
                 )}
 
                 <div className="space-y-1.5">
-                  <Input
-                    id="new-password"
-                    label="New Account Password"
-                    type="password"
-                    placeholder="Minimum 8 characters"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    disabled={updatePasswordLoading || updatePasswordSuccess}
-                    requiredIndicator
-                  />
+                  <label htmlFor="new-password" className="text-sm font-medium text-[#122F53] flex items-center gap-1">
+                    New Account Password <span className="text-[#B91C1C]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Input
+                      id="new-password"
+                      type={showNewPassword ? "text" : "password"}
+                      placeholder="Minimum 8 characters"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      disabled={updatePasswordLoading || updatePasswordSuccess}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((prev) => !prev)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#122F53] focus:outline-none p-1 transition-colors"
+                      aria-label={showNewPassword ? "Hide password" : "Show password"}
+                      tabIndex={-1}
+                    >
+                      {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Input
-                    id="confirm-password"
-                    label="Confirm New Password"
-                    type="password"
-                    placeholder="Re-enter new password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    disabled={updatePasswordLoading || updatePasswordSuccess}
-                    requiredIndicator
-                  />
+                  <label htmlFor="confirm-password" className="text-sm font-medium text-[#122F53] flex items-center gap-1">
+                    Confirm New Password <span className="text-[#B91C1C]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Input
+                      id="confirm-password"
+                      type={showConfirmPassword ? "text" : "password"}
+                      placeholder="Re-enter new password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      disabled={updatePasswordLoading || updatePasswordSuccess}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#122F53] focus:outline-none p-1 transition-colors"
+                      aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                      tabIndex={-1}
+                    >
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
 
                 <Button
@@ -556,15 +589,31 @@ function LoginFormContent() {
                         Forgot Password?
                       </button>
                     </div>
-                    <Input
-                      id="password-input"
-                      type="password"
-                      placeholder="••••••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      disabled={isLoading}
-                      autoComplete="current-password"
-                    />
+                    <div className="relative">
+                      <Input
+                        id="password-input"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="••••••••••••"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        disabled={isLoading}
+                        autoComplete="current-password"
+                        className="pr-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#122F53] focus:outline-none p-1 transition-colors"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        tabIndex={-1}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Informational Guidance regarding Unified Auth */}
@@ -766,26 +815,56 @@ function LoginFormContent() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  id="req-password"
-                  label="Create Password"
-                  type="password"
-                  placeholder="Min. 8 characters"
-                  value={reqPassword}
-                  onChange={(e) => setReqPassword(e.target.value)}
-                  disabled={requestLoading}
-                  requiredIndicator
-                />
-                <Input
-                  id="req-confirm-password"
-                  label="Confirm Password"
-                  type="password"
-                  placeholder="Re-enter password"
-                  value={reqConfirmPassword}
-                  onChange={(e) => setReqConfirmPassword(e.target.value)}
-                  disabled={requestLoading}
-                  requiredIndicator
-                />
+                <div className="space-y-1.5">
+                  <label htmlFor="req-password" className="text-sm font-medium text-[#122F53] flex items-center gap-1">
+                    Create Password <span className="text-[#B91C1C]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Input
+                      id="req-password"
+                      type={showReqPassword ? "text" : "password"}
+                      placeholder="Min. 8 characters"
+                      value={reqPassword}
+                      onChange={(e) => setReqPassword(e.target.value)}
+                      disabled={requestLoading}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowReqPassword((prev) => !prev)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#122F53] focus:outline-none p-1 transition-colors"
+                      aria-label={showReqPassword ? "Hide password" : "Show password"}
+                      tabIndex={-1}
+                    >
+                      {showReqPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="req-confirm-password" className="text-sm font-medium text-[#122F53] flex items-center gap-1">
+                    Confirm Password <span className="text-[#B91C1C]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Input
+                      id="req-confirm-password"
+                      type={showReqConfirmPassword ? "text" : "password"}
+                      placeholder="Re-enter password"
+                      value={reqConfirmPassword}
+                      onChange={(e) => setReqConfirmPassword(e.target.value)}
+                      disabled={requestLoading}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowReqConfirmPassword((prev) => !prev)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#122F53] focus:outline-none p-1 transition-colors"
+                      aria-label={showReqConfirmPassword ? "Hide password" : "Show password"}
+                      tabIndex={-1}
+                    >
+                      {showReqConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <div className="space-y-1">
