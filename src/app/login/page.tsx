@@ -13,19 +13,15 @@ import {
   Lock,
   Loader2,
   ShieldCheck,
-  Info,
   KeyRound,
   UserPlus,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Shield,
   HelpCircle,
   Eye,
   EyeOff,
 } from "lucide-react";
 import { env } from "@/config/env";
-import { cn } from "@/lib/utils";
 
 interface RoleOption {
   role: UserRole;
@@ -116,7 +112,6 @@ function LoginFormContent() {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [selectedRoleOption, setSelectedRoleOption] = useState<UserRole | null>(null);
-  const [showRoleOptions, setShowRoleOptions] = useState(true);
 
   // Recovery & Password Reset Modal State
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
@@ -480,74 +475,32 @@ function LoginFormContent() {
             ) : (
               /* Standard Sign-In Form */
               <div className="space-y-4 text-left">
-                {/* Accordion / Drawer for the 7 Agreed Login Options */}
-                <div className="border border-[#E2E8F0] rounded-xl overflow-hidden bg-[#F8FAFC]">
-                  <button
-                    type="button"
-                    onClick={() => setShowRoleOptions(!showRoleOptions)}
-                    className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-[#122F53] bg-white hover:bg-[#F1F5F9] transition-colors border-b border-[#E2E8F0]"
+                {/* Sleek 1-Line Quick Demo Role Selector */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 bg-gradient-to-r from-[#F8FAFC] to-[#F1F5F9] border border-[#CBD5E1] rounded-xl shadow-xs">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#122F53] shrink-0">
+                    <Shield className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                    <span>Quick Demo Login:</span>
+                  </div>
+                  <select
+                    id="demo-role-select"
+                    value={selectedRoleOption || ""}
+                    onChange={(e) => {
+                      const selected = LOGIN_OPTIONS.find((opt) => opt.role === e.target.value);
+                      if (selected) {
+                        handleSelectRoleOption(selected);
+                      }
+                    }}
+                    className="w-full sm:w-auto text-xs bg-white text-[#122F53] border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 font-medium shadow-xs focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8] cursor-pointer transition-colors"
                   >
-                    <div className="flex items-center gap-2">
-                      <Shield className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                      <span>Agreed Login Options (7 Roles)</span>
-                      <span className="text-[10px] bg-[#E2E8F0] text-[#475569] px-1.5 py-0.2 rounded-md font-mono">
-                        Unified Auth
-                      </span>
-                    </div>
-                    {showRoleOptions ? (
-                      <ChevronUp className="w-4 h-4 text-[#64748B]" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4 text-[#64748B]" />
-                    )}
-                  </button>
-
-                  {showRoleOptions && (
-                    <div className="p-2 space-y-1.5 max-h-[220px] overflow-y-auto">
-                      <p className="text-[11px] text-[#64748B] px-1 pb-1">
-                        Select a role option to quick-fill verified official credentials for testing & evaluation:
-                      </p>
-                      <div className="grid grid-cols-1 gap-1.5">
-                        {LOGIN_OPTIONS.map((opt) => {
-                          const isSelected = selectedRoleOption === opt.role && email === opt.email;
-                          return (
-                            <button
-                              key={opt.role}
-                              type="button"
-                              onClick={() => handleSelectRoleOption(opt)}
-                              className={cn(
-                                "w-full text-left p-2 rounded-lg border text-xs transition-all flex items-center justify-between",
-                                isSelected
-                                  ? "bg-[#EFF6FF] border-[#3B82F6] ring-1 ring-[#3B82F6]"
-                                  : "bg-white border-[#E2E8F0] hover:bg-[#FAFBFD] hover:border-[#CBD5E1]"
-                              )}
-                            >
-                              <div className="min-w-0 pr-2">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="font-semibold text-[#122F53] text-[12px] truncate">
-                                    {opt.title}
-                                  </span>
-                                  <span
-                                    className={cn(
-                                      "text-[9px] px-1.5 py-0.2 rounded font-medium border uppercase tracking-wider shrink-0",
-                                      opt.badgeStyle
-                                    )}
-                                  >
-                                    {opt.badge}
-                                  </span>
-                                </div>
-                                <p className="text-[10px] text-[#64748B] truncate mt-0.5">
-                                  {opt.description}
-                                </p>
-                              </div>
-                              <span className="font-mono text-[10px] text-[#3B82F6] shrink-0 font-medium">
-                                Select →
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
+                    <option value="" disabled>
+                      Select role to auto-fill official email...
+                    </option>
+                    {LOGIN_OPTIONS.map((opt) => (
+                      <option key={opt.role} value={opt.role}>
+                        {opt.title} ({opt.badge})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <form onSubmit={handleStandardLogin} className="space-y-3.5">
@@ -616,13 +569,10 @@ function LoginFormContent() {
                     </div>
                   </div>
 
-                  {/* Informational Guidance regarding Unified Auth */}
-                  <div className="p-2.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl text-[11px] text-[#166534] flex items-start gap-2">
-                    <Info className="w-3.5 h-3.5 text-[#15803D] mt-0.5 shrink-0" />
-                    <div className="leading-relaxed">
-                      <strong>Unified Authentication:</strong> Roles, projects, and geographic scopes
-                      are strictly resolved on the server from the employee master record.
-                    </div>
+                  {/* Security & Role Verification Notice */}
+                  <div className="p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-[11px] text-[#475569] flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+                    <span>Role access and operational scope are securely verified from your employee master record.</span>
                   </div>
 
                   <Button
