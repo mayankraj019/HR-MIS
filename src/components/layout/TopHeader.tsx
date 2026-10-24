@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { UserRole, ROLES } from "@/types/roles";
 import { SyncStatus } from "@/types/ui";
 import { useAuth } from "@/context/AuthContext";
-import { Bell, ChevronDown, Check, LogOut, Shield } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TopHeaderProps {
   currentRole: UserRole;
-  onRoleChange: (role: UserRole) => void;
+  onRoleChange?: (role: UserRole) => void;
   syncStatus?: SyncStatus;
   pendingSyncCount?: number;
   onSyncTrigger?: () => void;
@@ -35,7 +35,7 @@ function getInitials(name?: string | null, email?: string | null): string {
 
 export function TopHeader({
   currentRole,
-  onRoleChange,
+  onRoleChange: _onRoleChange,
   syncStatus: _syncStatus,
   pendingSyncCount: _pendingSyncCount = 0,
   onSyncTrigger: _onSyncTrigger,
@@ -44,7 +44,7 @@ export function TopHeader({
   onToggleSidebar: _onToggleSidebar,
 }: TopHeaderProps) {
   const router = useRouter();
-  const { user, employee, role: verifiedRole, signOut } = useAuth();
+  const { user, employee, signOut } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -54,8 +54,6 @@ export function TopHeader({
   const displayName = employee?.full_name || (user?.email ? user.email.split("@")[0] : "User");
   const displayCode = employee?.employee_code || "Auth Identity";
   const displayRoleTitle = employee?.designation || roleDef.title;
-
-  const isSuperAdmin = verifiedRole === "SUPER_ADMIN";
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -188,58 +186,19 @@ export function TopHeader({
 
               {/* Roles Section */}
               <div className="px-2 pt-2 pb-1">
-                <div className="px-2 pb-1 text-[10px] font-bold text-[#64748B] uppercase tracking-wider flex items-center justify-between">
+                <div className="px-2 pb-1 text-[10px] font-bold text-[#64748B] uppercase tracking-wider">
                   <span>Assigned Account Role</span>
-                  {isSuperAdmin && (
-                    <span className="text-[9px] font-normal text-[#1D4ED8]">Admin Scope Switcher</span>
-                  )}
                 </div>
 
-                {isSuperAdmin ? (
-                  // Super Admin can switch preview roles for testing
-                  <div className="space-y-0.5 mt-1 max-h-56 overflow-y-auto">
-                    {Object.values(ROLES).map((r) => {
-                      const isSelected = r.id === currentRole;
-                      return (
-                        <button
-                          key={r.id}
-                          type="button"
-                          onClick={() => {
-                            onRoleChange(r.id);
-                            setIsProfileOpen(false);
-                          }}
-                          className={cn(
-                            "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer text-left",
-                            isSelected
-                              ? "bg-[#EAF1F8] text-[#122F53] font-bold"
-                              : "text-[#334155] hover:bg-[#F1F5F9] hover:text-[#122F53]"
-                          )}
-                        >
-                          <div className="min-w-0 pr-2">
-                            <div className="truncate font-semibold">{r.title}</div>
-                            <div className="text-[10px] text-[#64748B] truncate font-normal">
-                              {r.scopeDescription}
-                            </div>
-                          </div>
-                          {isSelected && (
-                            <Check className="w-4 h-4 text-[#122F53] shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })}
+                <div className="px-2.5 py-2 mt-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="flex items-center gap-1.5">
+                    <Shield className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                    <span className="text-xs font-bold text-[#122F53]">{roleDef.title}</span>
                   </div>
-                ) : (
-                  // Standard employees see their verified assigned role
-                  <div className="px-2.5 py-2 mt-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                    <div className="flex items-center gap-1.5">
-                      <Shield className="w-3.5 h-3.5 text-[#15803D]" />
-                      <span className="text-xs font-bold text-[#122F53]">{roleDef.title}</span>
-                    </div>
-                    <p className="text-[10px] text-[#64748B] mt-0.5 leading-normal">
-                      {roleDef.scopeDescription}
-                    </p>
-                  </div>
-                )}
+                  <p className="text-[10px] text-[#64748B] mt-0.5 leading-normal">
+                    {roleDef.scopeDescription}
+                  </p>
+                </div>
               </div>
 
               {/* Sign Out Action */}
