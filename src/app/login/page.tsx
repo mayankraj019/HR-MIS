@@ -17,7 +17,6 @@ import {
   UserPlus,
   CheckCircle2,
   Shield,
-  HelpCircle,
   Eye,
   EyeOff,
 } from "lucide-react";
@@ -835,13 +834,6 @@ function LoginFormContent() {
                 </p>
               </div>
 
-              <div className="p-2.5 bg-[#FFFBEB] border border-[#FDE68A] rounded-lg text-[11px] text-[#92400E] flex items-start gap-1.5">
-                <HelpCircle className="w-3.5 h-3.5 text-[#D97706] mt-0.5 shrink-0" />
-                <span>
-                  Super Admin role cannot be requested publicly. Initial Super Admin accounts are
-                  provisioned directly through enterprise bootstrap procedures.
-                </span>
-              </div>
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <Button
