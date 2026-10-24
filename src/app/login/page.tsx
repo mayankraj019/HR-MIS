@@ -353,9 +353,6 @@ function LoginFormContent() {
               <p className="text-xs font-semibold text-[#122F53] mt-2">
                 Human Resources Management Information System
               </p>
-              <p className="text-[11px] text-[#64748B] mt-0.5">
-                BAIF Swayamshree Project (SSP 2.0)
-              </p>
             </div>
           </CardHeader>
 
