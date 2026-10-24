@@ -124,17 +124,6 @@ export function AppShell({
           )}
         >
           <div className="max-w-6xl mx-auto w-full space-y-4">
-            {/* Real-time Sync Status Pill */}
-            <div className="flex items-center justify-end">
-              <SyncStatusIndicator
-                status={syncStatus}
-                pendingCount={pendingCount}
-                lastSyncedAt={lastSyncedAt ?? undefined}
-                onSyncTrigger={handleSyncTrigger}
-                isCompact
-              />
-            </div>
-
             {children}
           </div>
         </main>

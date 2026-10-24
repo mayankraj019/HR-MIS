@@ -63,6 +63,9 @@ export function SyncStatusIndicator({
   const current = configs[status];
 
   if (isCompact) {
+    if (status === "SYNCED") {
+      return null;
+    }
     return (
       <div
         className={cn(
