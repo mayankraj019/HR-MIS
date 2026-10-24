@@ -76,6 +76,19 @@ export default function AdminAccountsPage() {
 
       if (error) {
         // Fallback demo data if DB query fails due to local placeholder config
+        const defaultFields = {
+          department: null,
+          joining_date: null,
+          base_location: null,
+          emergency_contact_name: null,
+          emergency_contact_phone: null,
+          blood_group: null,
+          created_by: null,
+          updated_by: null,
+          deactivated_at: null,
+          deactivated_by: null,
+        };
+
         setEmployees([
           {
             id: "emp-demo-1",
@@ -91,6 +104,7 @@ export default function AdminAccountsPage() {
             is_active: true,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
+            ...defaultFields,
           },
           {
             id: "emp-demo-2",
@@ -106,6 +120,7 @@ export default function AdminAccountsPage() {
             is_active: true,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
+            ...defaultFields,
           },
           {
             id: "emp-demo-3",
@@ -121,6 +136,7 @@ export default function AdminAccountsPage() {
             is_active: false, // Suspended
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
+            ...defaultFields,
           },
           {
             id: "emp-demo-4",
@@ -136,6 +152,7 @@ export default function AdminAccountsPage() {
             is_active: true,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
+            ...defaultFields,
           },
         ]);
       } else {

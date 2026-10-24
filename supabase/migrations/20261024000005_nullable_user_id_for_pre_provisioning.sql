@@ -21,7 +21,7 @@ CREATE POLICY "Super Admin can delete account requests" ON account_requests
 
 -- 3. Update admin_provision_employee helper to support default NULL user_id
 CREATE OR REPLACE FUNCTION admin_provision_employee(
-    p_user_id UUID DEFAULT NULL,
+    p_user_id UUID,
     p_employee_code TEXT,
     p_full_name TEXT,
     p_official_email TEXT,

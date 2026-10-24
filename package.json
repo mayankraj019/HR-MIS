@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "test": "tsx --test tests/architecture.test.mjs tests/security.test.mjs tests/auth.test.mjs tests/offline-sync.test.mjs",
+    "test": "tsx --test tests/architecture.test.mjs tests/security.test.mjs tests/auth.test.mjs tests/offline-sync.test.mjs tests/database-integrity.test.mjs tests/staging-database-integration.test.mjs",
+    "test:staging": "tsx --test tests/staging-database-integration.test.mjs",
     "cap:sync": "cap sync",
     "cap:android": "npm run build:mobile && cap sync android && cap open android",
     "cap:ios": "npm run build:mobile && cap sync ios && cap open ios"
@@ -38,6 +39,7 @@
     "tailwind-merge": "^2.5.4"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.11",
     "@types/node": "^20.17.0",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.1",
