@@ -113,7 +113,22 @@ erDiagram
 
 ### 3.2 Human Capital & Access Management
 * `users` (`auth.users`) — Supabase managed authentication records.
-* `employees` — Core employee master. Stores employee code (`BAIF-XXX`), official contact, designation, primary role (`primary_role` referencing `UserRole`), reporting manager relationship, home location, department, emergency contacts, blood group, and deactivation metadata.
+* `employees` — Core authoritative employee master. Stores the 11 client-required operational attributes:
+  1. **Employee ID:** `employee_code` (TEXT UNIQUE NOT NULL, indexed format e.g. `BAIF-XXX`).
+  2. **Name:** `full_name` (TEXT NOT NULL).
+  3. **Designation:** `designation` (TEXT NOT NULL).
+  4. **Department:** `department` (TEXT).
+  5. **Project / Programme:** Linked via authoritative `employee_project_mappings` relation (allocated to Swayamshree Project 2.0 or other programmes).
+  6. **District / Block:** Anchored via `home_district_id` (UUID REFERENCES `geographic_districts`), `home_block_id` (UUID REFERENCES `geographic_blocks`), and multi-scope `employee_geography_mappings`.
+  7. **Joining Date:** `joining_date` (DATE).
+  8. **Employment Type:** `employment_type` (TEXT CHECK in `'REGULAR'`, `'CONTRACTUAL'`, `'PROBATION'`, `'INTERN'`, `'CONSULTANT'`).
+  9. **Qualification:** `qualification` (TEXT).
+  10. **Contact Details:** `official_email` (TEXT UNIQUE NOT NULL), `phone_number` (TEXT NOT NULL), `personal_email` (TEXT), `emergency_contact_name` (TEXT), `emergency_contact_phone` (TEXT), `blood_group` (TEXT).
+  11. **Reporting Manager:** `reporting_manager_id` (UUID REFERENCES `employees(id)`).
+* **Hierarchy & Integrity Triggers (Phase 5):**
+  * `trg_validate_employee_reporting` (`fn_validate_employee_reporting`): Enforces active manager validation, eligible management role verification (`SUPER_ADMIN`, `PROGRAMME_MANAGER`, `STATE_MANAGER`, `DISTRICT_MANAGER`, `BLOCK_MANAGER`), prohibits self-reporting (`NEW.reporting_manager_id = NEW.id`), and implements recursive cycle detection up to 30 levels.
+  * `trg_enforce_employee_field_security` (`fn_enforce_employee_field_security`): Restricts self-service updates by non-super-admins to contact fields only (`phone_number`, `personal_email`, `emergency_contact_name`, `emergency_contact_phone`, `blood_group`). Rejects unauthorized changes to official attributes with SQLSTATE `42501`.
+  * `trg_protect_employees_hard_delete` (`fn_protect_employees_hard_delete`): Strictly prevents `DELETE` operations on employee records (SQLSTATE `23504`), enforcing soft-deactivation (`is_active = FALSE`, `deactivated_at`, `deactivated_by`) to ensure historical transactional integrity across attendance, leave, tasks, and audit logs.
 * **Role Binding Architecture:** The platform stores each employee's active role on `employees.primary_role`. There is no auxiliary `user_roles` table. Multi-role delegation is handled via explicit supervisory and project mappings (`employee_project_mappings`).
 * `account_requests` — Self-service onboarding and registration workflow with administrative approvals.
 

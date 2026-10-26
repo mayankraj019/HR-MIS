@@ -59,6 +59,18 @@ export class DatabaseError extends AppError {
   }
 }
 
+export class NotFoundError extends AppError {
+  constructor(message = "Requested resource not found", details?: Record<string, unknown>) {
+    super(message, "NOT_FOUND", 404, details);
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message = "Conflict detected with existing record", details?: Record<string, unknown>) {
+    super(message, "CONFLICT", 409, details);
+  }
+}
+
 /**
  * Normalises an unknown thrown error into an AppError instance.
  */

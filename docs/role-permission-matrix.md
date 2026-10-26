@@ -45,10 +45,19 @@ To prevent ambiguity, every permission is classified using four standardized des
 | **`MIS_MANAGER`** | Allowed [Org-wide, Masked PII] | Denied | Denied | Denied | Denied | N/A | N/A | N/A | Allowed [Masked PII] | Denied | Denied |
 | **`EMPLOYEE`** | Conditional [Own profile only] | Denied | Conditional [Contact & Emergency only] | Denied | Denied | N/A | N/A | N/A | Denied | Denied | Denied |
 
-*Conditions*:
-- Super Admin cannot hard-delete employee profiles; soft-deactivation (`is_active = FALSE`) preserves historical audit links.
-- Employee editability is restricted to mobile number, personal email, and emergency contact details. Official employment attributes (code, designation, department, joining date, reporting manager) are immutable.
-- MIS Manager exports mask sensitive PII (Aadhaar, PAN, bank account numbers).
+*Conditions & Phase 5 Technical Enforcement*:
+- **Zero Hard-Deletes:** `trg_protect_employees_hard_delete` raises SQLSTATE `23504` on any `DELETE` statement. Hard deletes are revoked at the PostgreSQL engine level (`REVOKE DELETE ON employees FROM PUBLIC, authenticated, anon`). Status changes use soft-deactivation (`is_active = FALSE`).
+- **Field-Level Security:** Enforced by database trigger `trg_enforce_employee_field_security`. Non-super-admins updating their own record are blocked from mutating official fields (`employee_code`, `primary_role`, `designation`, `department`, `joining_date`, `employment_type`, `reporting_manager_id`, `home_district_id`, `home_block_id`, `is_active`, `official_email`). Only self-service contact fields (`phone_number`, `personal_email`, `emergency_contact_name`, `emergency_contact_phone`, `blood_group`) can be modified.
+- **Reporting Hierarchy Integrity:** Trigger `trg_validate_employee_reporting` validates designated managers are active, holds eligible managerial roles (`SUPER_ADMIN`, `PROGRAMME_MANAGER`, `STATE_MANAGER`, `DISTRICT_MANAGER`, `BLOCK_MANAGER`), prohibits self-reporting, and executes 30-level recursive traversal preventing circular reporting loops.
+- **Record-Level RLS Visibility:** Enforced by policy `"Scoped view employees policy"` on `employees`:
+  - `SUPER_ADMIN`: Org-wide visibility across active and inactive profiles.
+  - `MIS_MANAGER`: Org-wide read visibility across active employees with PII redaction (`maskEmployeePII`).
+  - `PROGRAMME_MANAGER`: Staff mapped to projects assigned to the manager or direct reports.
+  - `STATE_MANAGER`: Staff located in the state or direct reports.
+  - `DISTRICT_MANAGER`: Staff assigned to the district or direct reports.
+  - `BLOCK_MANAGER`: Staff assigned to the block or direct reports.
+  - `EMPLOYEE`: Strictly own profile (`id = get_auth_employee_id()`); peer profiles return zero rows.
+- **Audit Lineage:** Updates automatically trigger `system_activity_logs` logging `table_name = 'employees'`, `action = 'UPDATE'`, `record_id`, `old_data`, and `new_data`.
 
 ---
 

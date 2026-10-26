@@ -10,9 +10,11 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "test": "tsx --test tests/architecture.test.mjs tests/security.test.mjs tests/auth.test.mjs tests/offline-sync.test.mjs tests/database-integrity.test.mjs tests/staging-database-integration.test.mjs",
+    "test": "tsx --test tests/architecture.test.mjs tests/security.test.mjs tests/auth.test.mjs tests/offline-sync.test.mjs tests/database-integrity.test.mjs tests/staging-database-integration.test.mjs tests/employee-master-integration.test.mjs",
+    "test:employees": "tsx --test tests/employee-master-integration.test.mjs",
     "test:staging": "tsx --test tests/staging-database-integration.test.mjs",
     "cap:sync": "cap sync",
+    "cap:sync:android": "cap sync android",
     "cap:android": "npm run build:mobile && cap sync android && cap open android",
     "cap:ios": "npm run build:mobile && cap sync ios && cap open ios"
   },

@@ -155,6 +155,8 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
       "PROGRAMME_MANAGER",
       "MIS_MANAGER",
       "DISTRICT_MANAGER",
+      "BLOCK_MANAGER",
+      "EMPLOYEE",
     ],
     items: [
       {
@@ -167,6 +169,9 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
           "STATE_MANAGER",
           "MIS_MANAGER",
           "PROGRAMME_MANAGER",
+          "DISTRICT_MANAGER",
+          "BLOCK_MANAGER",
+          "EMPLOYEE",
         ],
         isMobilePrimary: false,
       },

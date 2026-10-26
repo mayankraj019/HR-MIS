@@ -1752,3 +1752,272 @@ VALUES
     ('OFFLINE_SYNC_MAX_BATCH_SIZE', '50'::jsonb, 'Maximum number of offline mutations processed in a single synchronization cycle', false)
 ON CONFLICT (config_key) DO NOTHING;
 
+-- ============================================================================
+-- 18. PHASE 5 EMPLOYEE MASTER EXTENSIONS & SCOPED POLICIES
+-- ============================================================================
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS employment_type TEXT DEFAULT 'REGULAR' CHECK (
+    employment_type IN ('REGULAR', 'CONTRACTUAL', 'CONSULTANT', 'INTERN', 'PROBATIONARY')
+);
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS qualification TEXT;
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS home_block_id UUID REFERENCES geographic_blocks(id) ON DELETE SET NULL;
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS personal_email TEXT;
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS date_of_birth DATE;
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS gender TEXT CHECK (
+    gender IS NULL OR gender IN ('MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY')
+);
+
+CREATE INDEX IF NOT EXISTS idx_employees_home_block ON employees(home_block_id);
+CREATE INDEX IF NOT EXISTS idx_employees_employment_type ON employees(employment_type);
+
+-- Defensive prerequisites for soft-deactivation and mapping scoping
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS deactivated_at TIMESTAMPTZ;
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS deactivated_by UUID REFERENCES auth.users(id);
+ALTER TABLE employee_project_mappings ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE employee_geography_mappings ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
+
+CREATE OR REPLACE FUNCTION get_auth_user_block_ids()
+RETURNS UUID[]
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT COALESCE(array_agg(DISTINCT b_id), '{}')
+    FROM (
+        SELECT block_id AS b_id FROM employee_geography_mappings WHERE employee_id = get_auth_employee_id() AND block_id IS NOT NULL
+        UNION
+        SELECT home_block_id AS b_id FROM employees WHERE id = get_auth_employee_id() AND home_block_id IS NOT NULL
+    ) sub;
+$$;
+
+CREATE OR REPLACE FUNCTION fn_validate_employee_reporting()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_mgr_active BOOLEAN;
+    v_mgr_role TEXT;
+    v_curr_mgr UUID;
+    v_depth INT := 0;
+BEGIN
+    IF NEW.reporting_manager_id IS NOT NULL THEN
+        IF NEW.reporting_manager_id = NEW.id THEN
+            RAISE EXCEPTION 'Security Invariant Violation: Employee cannot report to themselves (ID: %)', NEW.id
+                USING ERRCODE = '23514';
+        END IF;
+
+        SELECT is_active, primary_role INTO v_mgr_active, v_mgr_role
+        FROM employees
+        WHERE id = NEW.reporting_manager_id;
+
+        IF v_mgr_active IS NULL THEN
+            RAISE EXCEPTION 'Referential Integrity Violation: Designated reporting manager does not exist'
+                USING ERRCODE = '23503';
+        END IF;
+
+        IF v_mgr_active = FALSE THEN
+            RAISE EXCEPTION 'Business Rule Violation: Inactive employee cannot be assigned as reporting manager'
+                USING ERRCODE = '23514';
+        END IF;
+
+        IF v_mgr_role NOT IN ('SUPER_ADMIN', 'PROGRAMME_MANAGER', 'STATE_MANAGER', 'DISTRICT_MANAGER', 'BLOCK_MANAGER') THEN
+            RAISE EXCEPTION 'Business Rule Violation: Reporting manager must hold an eligible management role (Role: %)', v_mgr_role
+                USING ERRCODE = '23514';
+        END IF;
+
+        v_curr_mgr := NEW.reporting_manager_id;
+        WHILE v_curr_mgr IS NOT NULL AND v_depth < 30 LOOP
+            IF v_curr_mgr = NEW.id THEN
+                RAISE EXCEPTION 'Hierarchy Cycle Violation: Circular reporting relationship detected involving employee %', NEW.id
+                    USING ERRCODE = '23514';
+            END IF;
+
+            SELECT reporting_manager_id INTO v_curr_mgr
+            FROM employees
+            WHERE id = v_curr_mgr;
+
+            v_depth := v_depth + 1;
+        END LOOP;
+
+        IF v_depth >= 30 THEN
+            RAISE EXCEPTION 'Hierarchy Error: Reporting hierarchy depth exceeds maximum allowed limit (30 levels)'
+                USING ERRCODE = '23514';
+        END IF;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_validate_employee_reporting ON employees;
+CREATE TRIGGER trg_validate_employee_reporting
+    BEFORE INSERT OR UPDATE OF reporting_manager_id ON employees
+    FOR EACH ROW
+    EXECUTE FUNCTION fn_validate_employee_reporting();
+
+CREATE OR REPLACE FUNCTION fn_enforce_employee_field_security()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+    IF is_super_admin() THEN
+        RETURN NEW;
+    END IF;
+
+    IF OLD.id != get_auth_employee_id() THEN
+        RAISE EXCEPTION 'Unauthorized: Users cannot modify employee records other than their own'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF NEW.employee_code != OLD.employee_code THEN
+        RAISE EXCEPTION 'Security Invariant Violation: Employee Code is immutable'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF NEW.primary_role != OLD.primary_role THEN
+        RAISE EXCEPTION 'Security Invariant Violation: Role cannot be modified through self-service'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF NEW.designation != OLD.designation THEN
+        RAISE EXCEPTION 'Security Invariant Violation: Designation cannot be modified through self-service'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF COALESCE(NEW.department, '') != COALESCE(OLD.department, '') THEN
+        RAISE EXCEPTION 'Security Invariant Violation: Department cannot be modified through self-service'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF COALESCE(NEW.joining_date, '1900-01-01'::DATE) != COALESCE(OLD.joining_date, '1900-01-01'::DATE) THEN
+        RAISE EXCEPTION 'Security Invariant Violation: Joining Date cannot be modified through self-service'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF COALESCE(NEW.employment_type, '') != COALESCE(OLD.employment_type, '') THEN
+        RAISE EXCEPTION 'Security Invariant Violation: Employment Type cannot be modified through self-service'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF COALESCE(NEW.reporting_manager_id, '00000000-0000-0000-0000-000000000000'::UUID) !=
+       COALESCE(OLD.reporting_manager_id, '00000000-0000-0000-0000-000000000000'::UUID) THEN
+        RAISE EXCEPTION 'Security Invariant Violation: Reporting Manager cannot be modified through self-service'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF COALESCE(NEW.home_district_id, '00000000-0000-0000-0000-000000000000'::UUID) !=
+       COALESCE(OLD.home_district_id, '00000000-0000-0000-0000-000000000000'::UUID) THEN
+        RAISE EXCEPTION 'Security Invariant Violation: District assignment cannot be modified through self-service'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF COALESCE(NEW.home_block_id, '00000000-0000-0000-0000-000000000000'::UUID) !=
+       COALESCE(OLD.home_block_id, '00000000-0000-0000-0000-000000000000'::UUID) THEN
+        RAISE EXCEPTION 'Security Invariant Violation: Block assignment cannot be modified through self-service'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF NEW.is_active != OLD.is_active THEN
+        RAISE EXCEPTION 'Security Invariant Violation: Employee active status cannot be modified through self-service'
+            USING ERRCODE = '42501';
+    END IF;
+
+    IF NEW.official_email != OLD.official_email THEN
+        RAISE EXCEPTION 'Security Invariant Violation: Official Email cannot be modified through self-service'
+            USING ERRCODE = '42501';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_enforce_employee_field_security ON employees;
+CREATE TRIGGER trg_enforce_employee_field_security
+    BEFORE UPDATE ON employees
+    FOR EACH ROW
+    EXECUTE FUNCTION fn_enforce_employee_field_security();
+
+CREATE OR REPLACE FUNCTION fn_protect_employees_hard_delete()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+    RAISE EXCEPTION 'Security Invariant Violation: Hard-deletion of employee records is strictly prohibited. Use soft-deactivation (is_active = FALSE) to preserve audit and operational integrity.'
+        USING ERRCODE = '23504';
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_protect_employees_hard_delete ON employees;
+CREATE TRIGGER trg_protect_employees_hard_delete
+    BEFORE DELETE ON employees
+    FOR EACH ROW
+    EXECUTE FUNCTION fn_protect_employees_hard_delete();
+
+REVOKE DELETE ON employees FROM PUBLIC, authenticated, anon;
+
+DROP POLICY IF EXISTS "Employees can view active staff" ON employees;
+DROP POLICY IF EXISTS "Scoped view employees policy" ON employees;
+
+CREATE POLICY "Scoped view employees policy" ON employees
+    FOR SELECT TO authenticated
+    USING (
+        is_super_admin()
+        OR (is_mis_manager() AND is_active = TRUE)
+        OR id = get_auth_employee_id()
+        OR (
+            get_auth_user_role() = 'PROGRAMME_MANAGER'
+            AND is_active = TRUE
+            AND (
+                id IN (
+                    SELECT ep.employee_id FROM employee_project_mappings ep
+                    WHERE ep.project_id = ANY(get_auth_user_project_ids())
+                      AND ep.is_active = TRUE
+                )
+                OR reporting_manager_id = get_auth_employee_id()
+            )
+        )
+        OR (
+            get_auth_user_role() = 'STATE_MANAGER'
+            AND is_active = TRUE
+            AND (
+                home_district_id IN (
+                    SELECT gd.id FROM geographic_districts gd WHERE gd.state_name = 'Gujarat'
+                )
+                OR reporting_manager_id = get_auth_employee_id()
+            )
+        )
+        OR (
+            get_auth_user_role() = 'DISTRICT_MANAGER'
+            AND is_active = TRUE
+            AND (
+                home_district_id = ANY(get_auth_user_district_ids())
+                OR id IN (
+                    SELECT eg.employee_id FROM employee_geography_mappings eg
+                    WHERE eg.district_id = ANY(get_auth_user_district_ids())
+                      AND eg.is_active = TRUE
+                )
+                OR reporting_manager_id = get_auth_employee_id()
+            )
+        )
+        OR (
+            get_auth_user_role() = 'BLOCK_MANAGER'
+            AND is_active = TRUE
+            AND (
+                home_block_id = ANY(get_auth_user_block_ids())
+                OR id IN (
+                    SELECT eg.employee_id FROM employee_geography_mappings eg
+                    WHERE eg.block_id = ANY(get_auth_user_block_ids())
+                      AND eg.is_active = TRUE
+                )
+                OR reporting_manager_id = get_auth_employee_id()
+            )
+        )
+    );
+
+

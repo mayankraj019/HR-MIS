@@ -87,6 +87,12 @@ export default function AdminAccountsPage() {
           updated_by: null,
           deactivated_at: null,
           deactivated_by: null,
+          employment_type: "REGULAR" as const,
+          qualification: null,
+          home_block_id: null,
+          personal_email: null,
+          date_of_birth: null,
+          gender: null,
         };
 
         setEmployees([

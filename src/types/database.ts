@@ -35,6 +35,9 @@ export type DocumentType =
   | "DISCIPLINARY"
   | "OTHER";
 
+export type EmploymentType = "REGULAR" | "CONTRACTUAL" | "CONSULTANT" | "INTERN" | "PROBATIONARY";
+export type Gender = "MALE" | "FEMALE" | "OTHER" | "PREFER_NOT_TO_SAY";
+
 export interface Database {
   public: {
     Tables: {
@@ -231,6 +234,12 @@ export interface Database {
           primary_role: UserRole;
           reporting_manager_id: string | null;
           home_district_id: string | null;
+          home_block_id: string | null;
+          employment_type: EmploymentType;
+          qualification: string | null;
+          personal_email: string | null;
+          date_of_birth: string | null;
+          gender: Gender | null;
           is_active: boolean;
           created_by: string | null;
           updated_by: string | null;
@@ -256,6 +265,12 @@ export interface Database {
           primary_role?: UserRole;
           reporting_manager_id?: string | null;
           home_district_id?: string | null;
+          home_block_id?: string | null;
+          employment_type?: EmploymentType;
+          qualification?: string | null;
+          personal_email?: string | null;
+          date_of_birth?: string | null;
+          gender?: Gender | null;
           is_active?: boolean;
           created_by?: string | null;
           updated_by?: string | null;
@@ -281,6 +296,12 @@ export interface Database {
           primary_role?: UserRole;
           reporting_manager_id?: string | null;
           home_district_id?: string | null;
+          home_block_id?: string | null;
+          employment_type?: EmploymentType;
+          qualification?: string | null;
+          personal_email?: string | null;
+          date_of_birth?: string | null;
+          gender?: Gender | null;
           is_active?: boolean;
           created_by?: string | null;
           updated_by?: string | null;
@@ -1308,6 +1329,8 @@ export interface Database {
       community_institution_type: CommunityInstitutionType;
       document_classification_tier: DocumentClassificationTier;
       document_type: DocumentType;
+      employment_type: EmploymentType;
+      gender: Gender;
     };
   };
 }
