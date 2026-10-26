@@ -142,6 +142,7 @@ Total Execution Duration:      1.11 seconds
 * **Indexes Added:**
   - `idx_employees_home_block ON employees(home_block_id)`
   - `idx_employees_employment_type ON employees(employment_type)`
+  - `idx_employees_deactivated_by ON employees(deactivated_by)`
 * **Functions & Triggers Defined:**
   - `fn_validate_employee_reporting()` & `trg_validate_employee_reporting`
   - `fn_enforce_employee_field_security()` & `trg_enforce_employee_field_security`
