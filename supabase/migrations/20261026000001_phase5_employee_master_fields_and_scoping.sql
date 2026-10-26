@@ -26,6 +26,7 @@ CREATE INDEX IF NOT EXISTS idx_employees_employment_type ON employees(employment
 -- Defensive prerequisites for soft-deactivation and mapping scoping
 ALTER TABLE employees ADD COLUMN IF NOT EXISTS deactivated_at TIMESTAMPTZ;
 ALTER TABLE employees ADD COLUMN IF NOT EXISTS deactivated_by UUID REFERENCES auth.users(id);
+CREATE INDEX IF NOT EXISTS idx_employees_deactivated_by ON employees(deactivated_by);
 ALTER TABLE employee_project_mappings ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE employee_geography_mappings ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
 
