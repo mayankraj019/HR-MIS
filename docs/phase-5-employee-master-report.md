@@ -12,7 +12,7 @@ The Employee Master module serves as the authoritative source of truth for all h
 
 1. **Employee Master Directory (`/employees`):**
    - Server/client synchronized listing with real-time text search across full name, employee code, official email, and designation.
-   - Multi-dimensional filters: Role (`SUPER_ADMIN`, `PROGRAMME_MANAGER`, `STATE_MANAGER`, `DISTRICT_MANAGER`, `BLOCK_MANAGER`, `MIS_MANAGER`, `EMPLOYEE`), Status (`Active`, `Inactive`, `All`), Department, and Employment Type (`REGULAR`, `CONTRACTUAL`, `PROBATION`, `INTERN`, `CONSULTANT`).
+   - Multi-dimensional filters: Role (`SUPER_ADMIN`, `PROGRAMME_MANAGER`, `STATE_MANAGER`, `DISTRICT_MANAGER`, `BLOCK_MANAGER`, `MIS_MANAGER`, `EMPLOYEE`), Status (`Active`, `Inactive`, `All`), Department, and Employment Type (`REGULAR`, `CONTRACTUAL`, `CONSULTANT`, `INTERN`, `PROBATIONARY`).
    - Server-side and client-side sorting by name, joining date, or employee code.
    - Client pagination with configurable page size (10, 25, 50).
    - Role-scoped export to CSV with automated PII masking for `MIS_MANAGER` (masking personal emails and emergency contact phone numbers).
@@ -106,7 +106,7 @@ The Employee Master module serves as the authoritative source of truth for all h
 ### 4.1 Created Migration
 `supabase/migrations/20261026000001_phase5_employee_master_fields_and_scoping.sql`
 - **Additive Columns:**
-  - `employment_type` (`TEXT DEFAULT 'REGULAR' CHECK (employment_type IN ('REGULAR', 'CONTRACTUAL', 'PROBATION', 'INTERN', 'CONSULTANT'))`)
+  - `employment_type` (`TEXT DEFAULT 'REGULAR' CHECK (employment_type IN ('REGULAR', 'CONTRACTUAL', 'CONSULTANT', 'INTERN', 'PROBATIONARY'))`)
   - `qualification` (`TEXT`)
   - `home_block_id` (`UUID REFERENCES geographic_blocks(id) ON DELETE SET NULL`)
   - `personal_email` (`TEXT`)

@@ -121,7 +121,7 @@ erDiagram
   5. **Project / Programme:** Linked via authoritative `employee_project_mappings` relation (allocated to Swayamshree Project 2.0 or other programmes).
   6. **District / Block:** Anchored via `home_district_id` (UUID REFERENCES `geographic_districts`), `home_block_id` (UUID REFERENCES `geographic_blocks`), and multi-scope `employee_geography_mappings`.
   7. **Joining Date:** `joining_date` (DATE).
-  8. **Employment Type:** `employment_type` (TEXT CHECK in `'REGULAR'`, `'CONTRACTUAL'`, `'PROBATION'`, `'INTERN'`, `'CONSULTANT'`).
+  8. **Employment Type:** `employment_type` (TEXT CHECK in `'REGULAR'`, `'CONTRACTUAL'`, `'CONSULTANT'`, `'INTERN'`, `'PROBATIONARY'`).
   9. **Qualification:** `qualification` (TEXT).
   10. **Contact Details:** `official_email` (TEXT UNIQUE NOT NULL), `phone_number` (TEXT NOT NULL), `personal_email` (TEXT), `emergency_contact_name` (TEXT), `emergency_contact_phone` (TEXT), `blood_group` (TEXT).
   11. **Reporting Manager:** `reporting_manager_id` (UUID REFERENCES `employees(id)`).
