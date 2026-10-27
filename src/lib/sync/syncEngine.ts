@@ -353,6 +353,77 @@ class SyncEngine {
         // @ts-expect-error - payload properties dynamically constructed from validated mutation
         const res = await supabase.from("daily_activities").insert(payload);
         error = res.error;
+      } else if (mutation.type === "WORK_PLAN_CREATE") {
+        const planPayload = mutation.payload as Record<string, unknown>;
+        const activities = (planPayload.planned_activities || []) as Record<string, unknown>[];
+        const cleanPlan = { ...planPayload };
+        delete cleanPlan.planned_activities;
+
+        const res = await (supabase as any)
+          .from("work_plans")
+          .insert({
+            ...cleanPlan,
+            client_mutation_id: mutation.id,
+            employee_id: mutation.employeeId,
+          })
+          .select("id")
+          .single();
+
+        if (res.error) {
+          error = res.error;
+        } else if (activities.length > 0 && res.data?.id) {
+          const actRows = activities.map((act) => ({
+            ...act,
+            work_plan_id: res.data.id,
+          }));
+          const actRes = await (supabase as any).from("planned_activities").insert(actRows);
+          error = actRes.error;
+        }
+      } else if (mutation.type === "WORK_PLAN_SUBMIT") {
+        const submitPayload = mutation.payload as Record<string, unknown>;
+        const res = await (supabase as any)
+          .from("work_plans")
+          .update({
+            approval_status: "SUBMITTED",
+            submitted_at: new Date().toISOString(),
+          })
+          .eq("id", submitPayload.plan_id);
+        error = res.error;
+      } else if (mutation.type === "TASK_CREATE") {
+        const taskPayload = {
+          ...mutation.payload,
+          client_mutation_id: mutation.id,
+        };
+        const res = await (supabase as any).from("assigned_tasks").insert(taskPayload);
+        error = res.error;
+      } else if (mutation.type === "TASK_PROGRESS_UPDATE") {
+        const progressPayload = mutation.payload as Record<string, unknown>;
+        const res = await (supabase as any)
+          .from("task_progress_updates")
+          .insert({
+            task_id: progressPayload.task_id,
+            employee_id: mutation.employeeId,
+            progress_percentage: progressPayload.progress_percentage,
+            work_performed: progressPayload.work_performed,
+            blockers: progressPayload.blockers || null,
+            notes: progressPayload.notes || null,
+            attachment_url: progressPayload.attachment_url || null,
+          });
+
+        if (!res.error) {
+          const updates: Record<string, unknown> = {
+            updated_at: new Date().toISOString(),
+          };
+          if (Number(progressPayload.progress_percentage) === 100 || progressPayload.submitForReview) {
+            updates.status = "SUBMITTED_FOR_REVIEW";
+            updates.completion_notes = progressPayload.work_performed;
+            if (progressPayload.attachment_url) updates.completion_evidence_url = progressPayload.attachment_url;
+          } else if (Number(progressPayload.progress_percentage) > 0) {
+            updates.status = "IN_PROGRESS";
+          }
+          await (supabase as any).from("assigned_tasks").update(updates).eq("id", progressPayload.task_id);
+        }
+        error = res.error;
       }
 
       if (!error) {

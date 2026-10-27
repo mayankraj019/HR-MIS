@@ -7,7 +7,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardHeader, CardFooter } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { Footprints, CalendarClock, Luggage, ArrowRight, ShieldCheck } from "lucide-react";
+import { Footprints, CalendarClock, Luggage, ArrowRight, ShieldCheck, ListTodo } from "lucide-react";
 
 export default function ActivitiesPage() {
   const router = useRouter();
@@ -34,6 +34,17 @@ export default function ActivitiesPage() {
       statusLabel: "Daily Filing",
       href: "/activities/dar",
       actionLabel: "Submit Daily DAR",
+    },
+    {
+      id: "tasks",
+      title: "Work Planning & Task Management",
+      description: "Manage weekly/monthly work plans, assign tasks, track progress milestones, and audit daily activities.",
+      icon: ListTodo,
+      iconColor: "text-emerald-600 bg-emerald-50",
+      status: "ACTIVE",
+      statusLabel: "Operational",
+      href: "/tasks",
+      actionLabel: "Manage Plans & Tasks",
     },
     {
       id: "tours",

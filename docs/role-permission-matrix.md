@@ -208,7 +208,13 @@ To prevent ambiguity, every permission is classified using four standardized des
 | **`MIS_MANAGER`** | Allowed [Org-wide] | Denied | Denied | Denied | Denied | Denied | Denied | Denied | Allowed [Org-wide] | Denied | Denied |
 | **`EMPLOYEE`** | Conditional [Own tasks/plans] | Denied | Conditional [Own task status] | Denied | Conditional [Weekly/Monthly Plan] | Denied | Denied | Denied | Denied | Denied | Denied |
 
----
+*Conditions & Phase 7 Technical Enforcement*:
+- **Work Plan Lifecycle:** Employees create weekly/monthly work plans with line-item activities in `DRAFT` status and submit for approval. Managers review (`APPROVED`, `RETURNED_FOR_CORRECTION`, `REJECTED`) within permitted project/district scope.
+- **Anti-Self-Approval:** Managers cannot approve their own work plans (`employee_id != get_auth_employee_id()`) or their own task completions (`status = 'COMPLETED'` blocked for self-update).
+- **Duplicate Prevention:** Enforced by partial unique index `uq_work_plan_active_period` on `(employee_id, plan_type, start_date) WHERE approval_status IN ('DRAFT', 'SUBMITTED', 'APPROVED')`.
+- **Task Assignment & Scoping:** Managers assign tasks with deadlines and completion criteria. Assignees record monotonic progress updates in `task_progress_updates` (0–100%) without overwriting historical logs.
+- **Task Independence:** Linking a daily activity to a task never automatically completes the task; completion follows independent supervisor review.
+- **Audit Logging:** Database triggers record all insert/update operations on `work_plans`, `assigned_tasks`, `task_progress_updates`, and `daily_activities` to `system_activity_logs`.
 
 #### Module 11: HR Document Repository (FR-020, NFR-13, AC-09)
 | Role | View | Create | Edit | Delete/Archive | Submit | Approve | Reject | Return for Corr. | Export | Manage Users | Config Perms |

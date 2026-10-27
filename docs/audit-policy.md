@@ -1,7 +1,7 @@
 # HR MIS Audit Logging & Data Protection Policy
 
-**Document Version:** 2.1.0  
-**Status:** Approved & Implemented (Hardened in Phase 4 Remediation)  
+**Document Version:** 2.2.0  
+**Status:** Approved & Implemented (Extended in Phase 7)  
 **Target Environment:** PostgreSQL 15+ / Supabase Managed Engine  
 **Compliance Standard:** India Digital Personal Data Protection Act (DPDP Act 2023) & ISO 27001  
 
@@ -56,6 +56,11 @@ The database audit trigger `trg_audit_<table_name>` calls the hardened function 
 | **Leave Financials** | `leave_ledger` | INSERT, UPDATE, DELETE | Audits leave quota credit, debit adjustments, and year-end carry-forwards. |
 | **Movement/Travel** | `tour_plans` | INSERT, UPDATE, DELETE | Monitors tour approvals, itinerary modifications, and advance requests. |
 | **Travel Claims** | `tour_reports` | INSERT, UPDATE, DELETE | Tracks financial reimbursement submissions and managerial verifications. |
+| **Work Planning** | `work_plans` | INSERT, UPDATE, DELETE | Audits weekly/monthly work plan creation, submission, approval, return for correction, and resubmissions. |
+| **Planned Activities**| `planned_activities` | INSERT, UPDATE, DELETE | Tracks granular activity milestones, targets, expected outputs, and associated task linkage. |
+| **Task Management** | `assigned_tasks` | INSERT, UPDATE, DELETE | Audits task assignments, priority changes, completion submissions, and manager verification decisions. |
+| **Task Progress** | `task_progress_updates`| INSERT, UPDATE, DELETE | Monitors historical progress logs, percentage increments, blockers, and output attachments. |
+| **Daily Activities** | `daily_activities` | INSERT, UPDATE, DELETE | Audits daily activity reports (DAR), recorded durations, actual outputs, and linked entities. |
 | **Document Registry**| `employee_documents` | INSERT, UPDATE, DELETE | Records document uploads, re-verifications, and archival actions. |
 | **Configuration** | `system_configurations`| INSERT, UPDATE, DELETE | Tracks system-wide parameters (geofencing thresholds, SLA timers, notifications). |
 
@@ -159,3 +164,4 @@ The integrity of the audit logging framework is validated by the automated test 
 3. Statement-level trigger and grant revocations throwing exceptions on attempted `TRUNCATE`.
 4. PII redaction of Aadhaar, PAN, bank account numbers, passwords, and tokens.
 5. RLS boundaries preventing ordinary users from reading foreign audit logs.
+6. Automated Phase 7 trigger verification in `tests/work-planning-task-integration.test.mjs`, ensuring `INSERT` and `UPDATE` events on `work_plans`, `assigned_tasks`, and `daily_activities` produce immutable audit logs in `public.system_activity_logs`.

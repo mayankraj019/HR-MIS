@@ -22,6 +22,13 @@ export function StatusBadge({ status, size = "md", className }: StatusBadgeProps
     ABSENT: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
     HALF_DAY: "bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]",
     REGULARISED: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
+    IN_PROGRESS: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
+    COMPLETED: "bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]",
+    OVERDUE: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
+    RETURNED_FOR_CORRECTION: "bg-[#FFF7ED] text-[#C2410C] border-[#FFEDD5]",
+    ON_HOLD: "bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]",
+    SUBMITTED_FOR_REVIEW: "bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]",
+    PENDING: "bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]",
   };
 
   const currentStyle = styles[normalized] || "bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]";

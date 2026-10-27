@@ -307,3 +307,19 @@ COMMIT;
   * Email domain: `@baif.test` or `@baif.org.in` (synthetic mock addresses).
   * Geolocation coordinates: Center around verified project clusters in Gujarat (e.g., Dahod: `22.8340° N, 74.2543° E`) with jitter.
   * Identity Documents: Dummy strings conforming to standard regex (e.g., `ABCDE1234F` for PAN, `9999-9999-9999` for Aadhaar).
+
+---
+
+## 9. Phase 7 Schema Additions (Work Planning, Tasks & Daily Activities)
+
+### 9.1 New & Extended Tables
+* `public.work_plans`: Weekly and monthly work plan master table with `plan_type` (`WEEKLY`, `MONTHLY`), date range (`chk_work_plans_dates`), approval lifecycle (`DRAFT`, `SUBMITTED`, `APPROVED`, `RETURNED_FOR_CORRECTION`, `REJECTED`, `CANCELLED`), review remarks, and partial unique index `uq_work_plan_active_period` on `(employee_id, plan_type, start_date) WHERE approval_status IN ('DRAFT', 'SUBMITTED', 'APPROVED')`.
+* `public.planned_activities`: Line items linked to parent `work_plans` (ON DELETE CASCADE) and optional `assigned_tasks`. Contains target metrics, expected outputs, locations, and line-item execution status.
+* `public.assigned_tasks`: Extended with `start_date`, geographic scope (`district_id`, `block_id`), `expected_output`, `completion_criteria`, `completion_evidence_url`, `reviewed_by_id`, `reviewed_at`, `review_remarks`, and candidate status values (`ON_HOLD`, `SUBMITTED_FOR_REVIEW`, `RETURNED_FOR_CORRECTION`).
+* `public.task_progress_updates`: Monotonic progress tracking table (ON DELETE CASCADE) preserving historical work log entries, progress percentage (0–100), work performed, blockers, and attachments.
+* `public.daily_activities`: Extended with multi-entity linkages (`work_plan_id`, `planned_activity_id`, `assigned_task_id`, `field_visit_id`, `tour_plan_id`, `district_id`, `block_id`, `remarks`). Duration constrained by `chk_daily_activities_duration` (0.1–24.0 hours). Legitimate multiple activities per employee per day supported.
+
+### 9.2 Row Level Security (RLS) & Anti-Self-Approval
+* `work_plans`: Owners can insert/update drafts and resubmit returned plans. Managers can review/approve within project or geographic scope, but cannot approve their own plans (`employee_id != get_auth_employee_id()`).
+* `assigned_tasks`: Managers assign tasks to active employees within project/geographic scope. Assignees can log progress updates and submit for completion review, but cannot approve their own completion (`status = 'COMPLETED'` blocked for self-update).
+* All Phase 7 tables protected with automated audit logging via `fn_record_audit_log()` writing to `system_activity_logs`.

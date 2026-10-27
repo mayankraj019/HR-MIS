@@ -16,7 +16,11 @@ export type MutationType =
   | "ATTENDANCE_CHECKOUT"
   | "ATTENDANCE_REGULARISATION"
   | "FIELD_VISIT"
-  | "DAILY_ACTIVITY";
+  | "DAILY_ACTIVITY"
+  | "WORK_PLAN_CREATE"
+  | "WORK_PLAN_SUBMIT"
+  | "TASK_CREATE"
+  | "TASK_PROGRESS_UPDATE";
 
 export type MutationStatus =
   | "PENDING"
