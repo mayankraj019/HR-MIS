@@ -11,7 +11,12 @@
  * - Throws on storage failure to prevent falsely reporting successful local persistence.
  */
 
-export type MutationType = "ATTENDANCE_PUNCH" | "FIELD_VISIT" | "DAILY_ACTIVITY";
+export type MutationType =
+  | "ATTENDANCE_PUNCH"
+  | "ATTENDANCE_CHECKOUT"
+  | "ATTENDANCE_REGULARISATION"
+  | "FIELD_VISIT"
+  | "DAILY_ACTIVITY";
 
 export type MutationStatus =
   | "PENDING"

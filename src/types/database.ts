@@ -15,6 +15,7 @@ export type Json =
 
 export type AttendanceType = "MORNING_CHECKIN" | "EVENING_CHECKOUT" | "FIELD_LOCATION";
 export type AttendanceStatus = "PRESENT" | "LATE" | "HALF_DAY" | "ABSENT" | "ON_LEAVE" | "ON_TOUR";
+export type WorkLocationType = "OFFICE" | "FIELD";
 export type ApprovalStatus = "DRAFT" | "SUBMITTED" | "APPROVED" | "REJECTED" | "CANCELLED";
 export type LeaveTransactionType = "ALLOCATION" | "DEBIT" | "CREDIT" | "EXPIRY";
 export type SystemAuditAction = "INSERT" | "UPDATE" | "DELETE";
@@ -385,8 +386,14 @@ export interface Database {
           attendance_date: string;
           attendance_type: AttendanceType;
           status: AttendanceStatus;
+          work_location_type: WorkLocationType;
+          is_within_geofence: boolean;
+          distance_from_office_meters: number | null;
           check_in_time: string;
           check_out_time: string | null;
+          check_out_latitude: number | null;
+          check_out_longitude: number | null;
+          check_out_accuracy_meters: number | null;
           total_hours: number | null;
           is_regularised: boolean;
           regularised_by_id: string | null;
@@ -398,6 +405,7 @@ export interface Database {
           is_mock_location: boolean;
           device_id: string;
           network_status_at_capture: string;
+          verification_notes: string | null;
           client_mutation_id: string | null;
           server_received_at: string;
           created_at: string;
@@ -409,8 +417,14 @@ export interface Database {
           attendance_date: string;
           attendance_type: AttendanceType;
           status?: AttendanceStatus;
+          work_location_type?: WorkLocationType;
+          is_within_geofence?: boolean;
+          distance_from_office_meters?: number | null;
           check_in_time?: string;
           check_out_time?: string | null;
+          check_out_latitude?: number | null;
+          check_out_longitude?: number | null;
+          check_out_accuracy_meters?: number | null;
           total_hours?: number | null;
           is_regularised?: boolean;
           regularised_by_id?: string | null;
@@ -422,6 +436,7 @@ export interface Database {
           is_mock_location?: boolean;
           device_id?: string;
           network_status_at_capture?: string;
+          verification_notes?: string | null;
           client_mutation_id?: string | null;
           server_received_at?: string;
           created_at?: string;
@@ -433,8 +448,14 @@ export interface Database {
           attendance_date?: string;
           attendance_type?: AttendanceType;
           status?: AttendanceStatus;
+          work_location_type?: WorkLocationType;
+          is_within_geofence?: boolean;
+          distance_from_office_meters?: number | null;
           check_in_time?: string;
           check_out_time?: string | null;
+          check_out_latitude?: number | null;
+          check_out_longitude?: number | null;
+          check_out_accuracy_meters?: number | null;
           total_hours?: number | null;
           is_regularised?: boolean;
           regularised_by_id?: string | null;
@@ -446,6 +467,7 @@ export interface Database {
           is_mock_location?: boolean;
           device_id?: string;
           network_status_at_capture?: string;
+          verification_notes?: string | null;
           client_mutation_id?: string | null;
           server_received_at?: string;
           created_at?: string;
@@ -458,6 +480,7 @@ export interface Database {
           attendance_record_id: string | null;
           employee_id: string;
           attendance_date: string;
+          work_location_type: WorkLocationType;
           requested_check_in: string | null;
           requested_check_out: string | null;
           reason: string;
@@ -473,6 +496,7 @@ export interface Database {
           attendance_record_id?: string | null;
           employee_id: string;
           attendance_date: string;
+          work_location_type?: WorkLocationType;
           requested_check_in?: string | null;
           requested_check_out?: string | null;
           reason: string;
@@ -488,6 +512,7 @@ export interface Database {
           attendance_record_id?: string | null;
           employee_id?: string;
           attendance_date?: string;
+          work_location_type?: WorkLocationType;
           requested_check_in?: string | null;
           requested_check_out?: string | null;
           reason?: string;

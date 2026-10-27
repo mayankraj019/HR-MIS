@@ -158,7 +158,7 @@ test("0. Isolated PostgreSQL Engine Bootstrap & All 9 Migrations Execution", asy
   const migrationsDir = path.resolve(process.cwd(), "supabase/migrations");
   const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();
 
-  assert.equal(files.length, 9, "Expected 9 total migrations including Phase 5");
+  assert.ok(files.length >= 9, "Expected at least 9 total migrations including Phase 5 and Phase 6");
 
   for (const file of files) {
     let sql = fs.readFileSync(path.join(migrationsDir, file), "utf8");

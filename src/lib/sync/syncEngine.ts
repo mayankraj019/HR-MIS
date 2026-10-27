@@ -263,6 +263,19 @@ class SyncEngine {
       let error: { code?: string; message: string; status?: number } | null = null;
 
       if (mutation.type === "ATTENDANCE_PUNCH") {
+        const punchPayload = mutation.payload as Record<string, unknown>;
+        const captureTime = new Date((punchPayload.check_in_time as string) || mutation.createdAt).getTime();
+        const now = Date.now();
+
+        // Detect device clock skew into the future (> 10 mins)
+        if (captureTime > now + 10 * 60 * 1000) {
+          mutation.status = "FAILED";
+          mutation.errorCode = "VALIDATION_ERROR";
+          mutation.errorMessage = "Device clock skew detected: Check-in timestamp is set in the future.";
+          await offlineStore.saveMutation(mutation);
+          return;
+        }
+
         const payload = {
           ...mutation.payload,
           client_mutation_id: mutation.id,
@@ -271,6 +284,54 @@ class SyncEngine {
 
         // @ts-expect-error - payload properties dynamically constructed from validated mutation
         const res = await supabase.from("attendance_records").insert(payload);
+        error = res.error;
+      } else if (mutation.type === "ATTENDANCE_CHECKOUT") {
+        const checkoutPayload = mutation.payload as Record<string, unknown>;
+        const captureTime = new Date((checkoutPayload.check_out_time as string) || mutation.createdAt).getTime();
+        const now = Date.now();
+
+        if (captureTime > now + 10 * 60 * 1000) {
+          mutation.status = "FAILED";
+          mutation.errorCode = "VALIDATION_ERROR";
+          mutation.errorMessage = "Device clock skew detected: Check-out timestamp is set in the future.";
+          await offlineStore.saveMutation(mutation);
+          return;
+        }
+
+        // Update existing attendance record for today
+        const updatePayload: Record<string, unknown> = {
+          check_out_time: checkoutPayload.check_out_time,
+          updated_at: new Date().toISOString(),
+        };
+        if (checkoutPayload.check_out_latitude !== undefined) {
+          updatePayload.check_out_latitude = checkoutPayload.check_out_latitude;
+        }
+        if (checkoutPayload.check_out_longitude !== undefined) {
+          updatePayload.check_out_longitude = checkoutPayload.check_out_longitude;
+        }
+        if (checkoutPayload.check_out_accuracy_meters !== undefined) {
+          updatePayload.check_out_accuracy_meters = checkoutPayload.check_out_accuracy_meters;
+        }
+        if (checkoutPayload.verification_notes !== undefined) {
+          updatePayload.verification_notes = checkoutPayload.verification_notes;
+        }
+
+        const res = await (supabase as any)
+          .from("attendance_records")
+          .update(updatePayload)
+          .eq("employee_id", mutation.employeeId)
+          .eq("attendance_date", checkoutPayload.attendance_date as string);
+
+        error = res.error;
+      } else if (mutation.type === "ATTENDANCE_REGULARISATION") {
+        const regPayload = {
+          ...mutation.payload,
+          employee_id: mutation.employeeId,
+          approval_status: "SUBMITTED",
+        };
+
+        // @ts-expect-error - payload properties dynamically constructed from validated mutation
+        const res = await supabase.from("attendance_regularisations").insert(regPayload);
         error = res.error;
       } else if (mutation.type === "FIELD_VISIT") {
         const payload = {
