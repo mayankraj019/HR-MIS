@@ -193,8 +193,8 @@ test("2. Online Check-In with Office Geofence & Auto Punctuality", async () => {
   const dahodOffice = REGISTERED_OFFICES.find((o) => o.code === "BAIF-DIS-DAH");
   assert.ok(dahodOffice, "Dahod office must be configured");
 
-  const punchDate = "2026-10-27";
-  const checkInTime = "2026-10-27T09:25:00+05:30";
+  const punchDate = new Date().toISOString().split("T")[0];
+  const checkInTime = `${punchDate}T09:25:00+05:30`;
   const clientMutationId = "d0000000-0000-0000-0000-000000000001";
 
   const res = await asUser(FIXTURES.field_emp_1, async (tx) => {
@@ -239,8 +239,8 @@ test("2. Online Check-In with Office Geofence & Auto Punctuality", async () => {
 });
 
 test("3. Online Check-Out & Automatic Total Hours Calculation Trigger", async () => {
-  const punchDate = "2026-10-27";
-  const checkOutTime = "2026-10-27T17:55:00+05:30"; // 8.5 hours (09:25 to 17:55)
+  const punchDate = new Date().toISOString().split("T")[0];
+  const checkOutTime = `${punchDate}T17:55:00+05:30`; // 8.5 hours (09:25 to 17:55)
 
   const res = await asUser(FIXTURES.field_emp_1, async (tx) => {
     return await tx.query(
@@ -303,7 +303,7 @@ test("4. Field Attendance with Advisory GPS Lock", async () => {
 });
 
 test("5. Duplicate Check-in Prevention (AC-03 Conflict)", async () => {
-  const punchDate = "2026-10-27"; // Already exists from test 2
+  const punchDate = new Date().toISOString().split("T")[0]; // Already exists from test 2
 
   await assert.rejects(
     async () => {
@@ -328,14 +328,15 @@ test("5. Duplicate Check-in Prevention (AC-03 Conflict)", async () => {
 });
 
 test("6. Check-Out Before Check-In Violation Rejected (chk_attendance_checkout_after_checkin)", async () => {
+  const punchDate = new Date().toISOString().split("T")[0];
   await assert.rejects(
     async () => {
       await asUser(FIXTURES.field_emp_1, async (tx) => {
         await tx.query(
           `
             UPDATE attendance_records
-            SET check_out_time = '2026-10-27T08:00:00+05:30'
-            WHERE employee_id = $1 AND attendance_date = '2026-10-27';
+            SET check_out_time = '${punchDate}T08:00:00+05:30'
+            WHERE employee_id = $1 AND attendance_date = '${punchDate}';
           `,
           [FIXTURES.field_emp_1.emp_id]
         );

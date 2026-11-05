@@ -20,7 +20,11 @@ export type MutationType =
   | "WORK_PLAN_CREATE"
   | "WORK_PLAN_SUBMIT"
   | "TASK_CREATE"
-  | "TASK_PROGRESS_UPDATE";
+  | "TASK_PROGRESS_UPDATE"
+  | "TOUR_PLAN_CREATE"
+  | "TOUR_PLAN_SUBMIT"
+  | "TOUR_REPORT_CREATE"
+  | "TOUR_REPORT_SUBMIT";
 
 export type MutationStatus =
   | "PENDING"

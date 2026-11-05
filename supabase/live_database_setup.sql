@@ -885,11 +885,20 @@ CREATE TRIGGER trg_set_updated_at_attendance
 ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS approval_status TEXT NOT NULL DEFAULT 'SUBMITTED';
 ALTER TABLE field_visits DROP CONSTRAINT IF EXISTS chk_field_visits_approval_status;
 ALTER TABLE field_visits ADD CONSTRAINT chk_field_visits_approval_status
-    CHECK (approval_status IN ('DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'CANCELLED'));
+    CHECK (approval_status IN ('DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'CANCELLED', 'RETURNED_FOR_CORRECTION'));
 
 ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS reviewed_by_id UUID REFERENCES employees(id) ON DELETE SET NULL;
 ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS review_remarks TEXT;
+ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS location_name TEXT;
+ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS community_institution_id UUID REFERENCES community_institutions(id) ON DELETE SET NULL;
+ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS beneficiary_details TEXT;
+ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS planned_activity_id UUID REFERENCES planned_activities(id) ON DELETE SET NULL;
+ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS tour_report_id UUID;
+ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS location_capture_status TEXT NOT NULL DEFAULT 'CAPTURED'
+    CHECK (location_capture_status IN ('CAPTURED', 'PERMISSION_DENIED', 'UNAVAILABLE', 'SKIPPED'));
+ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS photo_caption TEXT;
+ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS submitted_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS is_archived BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ;
 ALTER TABLE field_visits ADD COLUMN IF NOT EXISTS archived_by_id UUID REFERENCES employees(id) ON DELETE SET NULL;
@@ -928,6 +937,8 @@ CREATE TRIGGER trg_set_updated_at_daily_activities
 
 -- Tour Plans & Reports Enhancements
 ALTER TABLE tour_plans ADD COLUMN IF NOT EXISTS project_id UUID REFERENCES projects(id) ON DELETE RESTRICT;
+ALTER TABLE tour_plans ADD COLUMN IF NOT EXISTS district_id UUID REFERENCES geographic_districts(id) ON DELETE RESTRICT;
+ALTER TABLE tour_plans ADD COLUMN IF NOT EXISTS destinations TEXT[];
 ALTER TABLE tour_plans ADD COLUMN IF NOT EXISTS estimated_budget NUMERIC(10,2) NOT NULL DEFAULT 0.00;
 ALTER TABLE tour_plans DROP CONSTRAINT IF EXISTS chk_tour_plans_budget;
 ALTER TABLE tour_plans ADD CONSTRAINT chk_tour_plans_budget CHECK (estimated_budget >= 0);
@@ -935,6 +946,13 @@ ALTER TABLE tour_plans ADD CONSTRAINT chk_tour_plans_budget CHECK (estimated_bud
 ALTER TABLE tour_plans DROP CONSTRAINT IF EXISTS chk_tour_plans_dates;
 ALTER TABLE tour_plans ADD CONSTRAINT chk_tour_plans_dates CHECK (start_date <= end_date);
 
+ALTER TABLE tour_plans DROP CONSTRAINT IF EXISTS tour_plans_approval_status_check;
+ALTER TABLE tour_plans DROP CONSTRAINT IF EXISTS chk_tour_plans_approval_status;
+ALTER TABLE tour_plans ADD CONSTRAINT chk_tour_plans_approval_status
+    CHECK (approval_status IN ('DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'CANCELLED', 'RETURNED_FOR_CORRECTION'));
+
+ALTER TABLE tour_plans ADD COLUMN IF NOT EXISTS review_remarks TEXT;
+ALTER TABLE tour_plans ADD COLUMN IF NOT EXISTS submitted_at TIMESTAMPTZ;
 ALTER TABLE tour_plans ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 ALTER TABLE tour_plans ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE tour_plans ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP;
@@ -944,14 +962,23 @@ CREATE TRIGGER trg_set_updated_at_tour_plans
     BEFORE UPDATE ON tour_plans
     FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
 
+ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS project_id UUID REFERENCES projects(id) ON DELETE RESTRICT;
+ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS district_id UUID REFERENCES geographic_districts(id) ON DELETE RESTRICT;
+ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS actual_start_date DATE;
+ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS actual_end_date DATE;
+ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS differences_from_plan TEXT;
+ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS expense_breakdown JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS approval_status TEXT NOT NULL DEFAULT 'SUBMITTED';
 ALTER TABLE tour_reports DROP CONSTRAINT IF EXISTS chk_tour_reports_approval_status;
 ALTER TABLE tour_reports ADD CONSTRAINT chk_tour_reports_approval_status
-    CHECK (approval_status IN ('DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'CANCELLED'));
+    CHECK (approval_status IN ('DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'RETURNED_FOR_CORRECTION'));
 
 ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS approved_by_id UUID REFERENCES employees(id) ON DELETE SET NULL;
 ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS review_remarks TEXT;
+ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS submitted_at TIMESTAMPTZ;
+ALTER TABLE tour_reports ADD COLUMN IF NOT EXISTS location_capture_status TEXT NOT NULL DEFAULT 'CAPTURED'
+    CHECK (location_capture_status IN ('CAPTURED', 'PERMISSION_DENIED', 'UNAVAILABLE', 'SKIPPED'));
 ALTER TABLE tour_reports DROP CONSTRAINT IF EXISTS chk_tour_reports_expenses;
 ALTER TABLE tour_reports ADD CONSTRAINT chk_tour_reports_expenses CHECK (total_expenses_claimed >= 0);
 

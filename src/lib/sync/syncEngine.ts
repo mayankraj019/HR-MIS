@@ -424,6 +424,42 @@ class SyncEngine {
           await (supabase as any).from("assigned_tasks").update(updates).eq("id", progressPayload.task_id);
         }
         error = res.error;
+      } else if (mutation.type === "TOUR_PLAN_CREATE") {
+        const payload = {
+          ...mutation.payload,
+          client_mutation_id: mutation.id,
+          employee_id: mutation.employeeId,
+        };
+        const res = await (supabase as any).from("tour_plans").insert(payload);
+        error = res.error;
+      } else if (mutation.type === "TOUR_PLAN_SUBMIT") {
+        const submitPayload = mutation.payload as Record<string, unknown>;
+        const res = await (supabase as any)
+          .from("tour_plans")
+          .update({
+            approval_status: "SUBMITTED",
+            submitted_at: new Date().toISOString(),
+          })
+          .eq("id", submitPayload.plan_id);
+        error = res.error;
+      } else if (mutation.type === "TOUR_REPORT_CREATE") {
+        const payload = {
+          ...mutation.payload,
+          client_mutation_id: mutation.id,
+          employee_id: mutation.employeeId,
+        };
+        const res = await (supabase as any).from("tour_reports").insert(payload);
+        error = res.error;
+      } else if (mutation.type === "TOUR_REPORT_SUBMIT") {
+        const submitPayload = mutation.payload as Record<string, unknown>;
+        const res = await (supabase as any)
+          .from("tour_reports")
+          .update({
+            approval_status: "SUBMITTED",
+            submitted_at: new Date().toISOString(),
+          })
+          .eq("id", submitPayload.report_id);
+        error = res.error;
       }
 
       if (!error) {
