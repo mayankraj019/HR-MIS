@@ -24,7 +24,9 @@ export type MutationType =
   | "TOUR_PLAN_CREATE"
   | "TOUR_PLAN_SUBMIT"
   | "TOUR_REPORT_CREATE"
-  | "TOUR_REPORT_SUBMIT";
+  | "TOUR_REPORT_SUBMIT"
+  | "LEAVE_REQUEST_CREATE"
+  | "LEAVE_REQUEST_CANCEL";
 
 export type MutationStatus =
   | "PENDING"

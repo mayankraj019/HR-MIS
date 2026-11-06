@@ -460,6 +460,25 @@ class SyncEngine {
           })
           .eq("id", submitPayload.report_id);
         error = res.error;
+      } else if (mutation.type === "LEAVE_REQUEST_CREATE") {
+        const payload = {
+          ...mutation.payload,
+          client_mutation_id: mutation.id,
+          employee_id: mutation.employeeId,
+        };
+        const res = await (supabase as any).from("leave_requests").insert(payload);
+        error = res.error;
+      } else if (mutation.type === "LEAVE_REQUEST_CANCEL") {
+        const cancelPayload = mutation.payload as Record<string, unknown>;
+        const res = await (supabase as any)
+          .from("leave_requests")
+          .update({
+            approval_status: "CANCELLED",
+            rejection_reason: cancelPayload.reason || "Cancelled by employee",
+            reviewed_at: new Date().toISOString(),
+          })
+          .eq("id", cancelPayload.request_id);
+        error = res.error;
       }
 
       if (!error) {

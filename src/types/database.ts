@@ -16,7 +16,7 @@ export type Json =
 export type AttendanceType = "MORNING_CHECKIN" | "EVENING_CHECKOUT" | "FIELD_LOCATION";
 export type AttendanceStatus = "PRESENT" | "LATE" | "HALF_DAY" | "ABSENT" | "ON_LEAVE" | "ON_TOUR";
 export type WorkLocationType = "OFFICE" | "FIELD";
-export type ApprovalStatus = "DRAFT" | "SUBMITTED" | "PENDING_PROGRAMME_APPROVAL" | "APPROVED" | "REJECTED" | "CANCELLED" | "RETURNED_FOR_CORRECTION";
+export type ApprovalStatus = "DRAFT" | "SUBMITTED" | "PENDING_PROGRAMME_APPROVAL" | "APPROVED" | "REJECTED" | "CANCELLED" | "RETURNED_FOR_CORRECTION" | "REGULARISED";
 export type LeaveTransactionType = "ALLOCATION" | "DEBIT" | "CREDIT" | "EXPIRY";
 export type SystemAuditAction = "INSERT" | "UPDATE" | "DELETE";
 
@@ -930,6 +930,12 @@ export interface Database {
           name: string;
           annual_quota: number;
           carry_forward_allowed: boolean;
+          description: string | null;
+          max_consecutive_days: number | null;
+          allow_half_day: boolean;
+          allow_negative_balance: boolean;
+          requires_approval: boolean;
+          color_code: string | null;
           is_active: boolean;
           created_at: string;
           updated_at: string;
@@ -940,6 +946,12 @@ export interface Database {
           name: string;
           annual_quota?: number;
           carry_forward_allowed?: boolean;
+          description?: string | null;
+          max_consecutive_days?: number | null;
+          allow_half_day?: boolean;
+          allow_negative_balance?: boolean;
+          requires_approval?: boolean;
+          color_code?: string | null;
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -950,6 +962,12 @@ export interface Database {
           name?: string;
           annual_quota?: number;
           carry_forward_allowed?: boolean;
+          description?: string | null;
+          max_consecutive_days?: number | null;
+          allow_half_day?: boolean;
+          allow_negative_balance?: boolean;
+          requires_approval?: boolean;
+          color_code?: string | null;
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -963,6 +981,10 @@ export interface Database {
           start_date: string;
           end_date: string;
           total_days: number;
+          is_half_day: boolean;
+          half_day_session: "FIRST_HALF" | "SECOND_HALF" | null;
+          is_regularisation: boolean;
+          regularisation_reason: string | null;
           reason: string;
           approval_status: ApprovalStatus;
           approved_by_id: string | null;
@@ -980,6 +1002,10 @@ export interface Database {
           start_date: string;
           end_date: string;
           total_days: number;
+          is_half_day?: boolean;
+          half_day_session?: "FIRST_HALF" | "SECOND_HALF" | null;
+          is_regularisation?: boolean;
+          regularisation_reason?: string | null;
           reason: string;
           approval_status?: ApprovalStatus;
           approved_by_id?: string | null;
@@ -997,6 +1023,10 @@ export interface Database {
           start_date?: string;
           end_date?: string;
           total_days?: number;
+          is_half_day?: boolean;
+          half_day_session?: "FIRST_HALF" | "SECOND_HALF" | null;
+          is_regularisation?: boolean;
+          regularisation_reason?: string | null;
           reason?: string;
           approval_status?: ApprovalStatus;
           approved_by_id?: string | null;
