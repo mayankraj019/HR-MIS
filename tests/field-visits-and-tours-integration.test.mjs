@@ -48,6 +48,15 @@ const FIXTURES = {
     role: "SUPER_ADMIN",
     email: "admin@baif.test",
   },
+  // Programme Manager (Project-level approval)
+  prog_mgr: {
+    user_id: "10000000-0000-0000-0000-000000000002",
+    emp_id: "20000000-0000-0000-0000-000000000002",
+    code: "BAIF-PM-001",
+    role: "PROGRAMME_MANAGER",
+    email: "prog_mgr@baif.test",
+    home_district_id: "a0000000-0000-0000-0000-000000000001",
+  },
   // District Manager (Supervisor for block staff)
   dist_mgr: {
     user_id: "10000000-0000-0000-0000-000000000003",
@@ -239,6 +248,15 @@ test("1. Seed Geographic Hierarchy, Projects, Community Institutions & Test Empl
       id, user_id, employee_code, full_name, official_email, phone_number, designation, primary_role,
       reporting_manager_id, home_district_id, is_active, employment_type
     ) VALUES (
+      '${FIXTURES.prog_mgr.emp_id}', '${FIXTURES.prog_mgr.user_id}', '${FIXTURES.prog_mgr.code}',
+      'State Programme Manager', '${FIXTURES.prog_mgr.email}', '+919876543209', 'Programme Manager', '${FIXTURES.prog_mgr.role}',
+      '${FIXTURES.super_admin.emp_id}', '${FIXTURES.dist_dahod}', TRUE, 'REGULAR'
+    ) ON CONFLICT (id) DO NOTHING;
+
+    INSERT INTO employees (
+      id, user_id, employee_code, full_name, official_email, phone_number, designation, primary_role,
+      reporting_manager_id, home_district_id, is_active, employment_type
+    ) VALUES (
       '${FIXTURES.dist_mgr.emp_id}', '${FIXTURES.dist_mgr.user_id}', '${FIXTURES.dist_mgr.code}',
       'Dahod District Manager', '${FIXTURES.dist_mgr.email}', '+919876543211', 'District Manager', '${FIXTURES.dist_mgr.role}',
       '${FIXTURES.super_admin.emp_id}', '${FIXTURES.dist_dahod}', TRUE, 'REGULAR'
@@ -283,6 +301,7 @@ test("1. Seed Geographic Hierarchy, Projects, Community Institutions & Test Empl
     -- Map employees to Project Alpha
     INSERT INTO employee_project_mappings (employee_id, project_id, is_active)
     VALUES
+      ('${FIXTURES.prog_mgr.emp_id}', '${FIXTURES.proj_alpha}', TRUE),
       ('${FIXTURES.dist_mgr.emp_id}', '${FIXTURES.proj_alpha}', TRUE),
       ('${FIXTURES.block_mgr.emp_id}', '${FIXTURES.proj_alpha}', TRUE),
       ('${FIXTURES.field_emp_1.emp_id}', '${FIXTURES.proj_alpha}', TRUE),
@@ -683,7 +702,7 @@ test("9. Tour Plan Separation of Duties (Anti-Self-Approval Prohibited)", async 
         }
       });
     },
-    /row-level security policy|RLS prevented self-approval|violates check constraint/i,
+    /row-level security policy|RLS prevented self-approval|violates check constraint|Separation of Duties Violation/i,
     "Employee self-approval on tour plans must be strictly blocked"
   );
 
@@ -703,7 +722,7 @@ test("9. Tour Plan Separation of Duties (Anti-Self-Approval Prohibited)", async 
   });
 });
 
-test("10. High-Budget Tour Plan Policy Invariant (> ₹10,000 Dual Approval)", async () => {
+test("10. High-Budget Tour Plan Dual Approval Invariant (> ₹10,000 Sequential Sign-Off)", async () => {
   const highBudgetPlanId = "80000000-0000-0000-0000-000000000010";
 
   // Create high-budget plan (₹15,000)
@@ -711,33 +730,141 @@ test("10. High-Budget Tour Plan Policy Invariant (> ₹10,000 Dual Approval)", a
     await tx.query(
       `
         INSERT INTO tour_plans (
-          id, employee_id, project_id, purpose, destination, start_date, end_date,
+          id, employee_id, project_id, district_id, purpose, destination, start_date, end_date,
           planned_activities, estimated_budget, approval_status
         ) VALUES (
-          $1, $2, $3, 'State-level multi-district study tour', 'Anand & Surat Dairy Clusters',
+          $1, $2, $3, $4, 'State-level multi-district study tour', 'Anand & Surat Dairy Clusters',
           '2026-11-25', '2026-11-29', 'Study modern dairy cooperative practices',
           15000.00, 'SUBMITTED'
         );
       `,
-      [highBudgetPlanId, FIXTURES.field_emp_1.emp_id, FIXTURES.proj_alpha]
+      [highBudgetPlanId, FIXTURES.field_emp_1.emp_id, FIXTURES.proj_alpha, FIXTURES.dist_dahod]
     );
   });
 
-  // Verify that District Manager or Higher is authorized to ratify high budget tours
+  // 1. Block Manager cannot approve Tier 1 for high budget tour
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.block_mgr, async (tx) => {
+        await tx.query(
+          `
+            UPDATE tour_plans
+            SET approval_status = 'PENDING_PROGRAMME_APPROVAL',
+                district_approved_by_id = $1,
+                district_approved_at = CURRENT_TIMESTAMP,
+                district_review_remarks = 'Block manager attempting DM sign-off'
+            WHERE id = $2;
+          `,
+          [FIXTURES.block_mgr.emp_id, highBudgetPlanId]
+        );
+      });
+    },
+    /Tier 1 approval for high budget tours requires District Manager or State Manager role/i,
+    "Block Manager must be rejected from approving Tier 1 for high budget tours"
+  );
+
+  // 2. Direct jump from SUBMITTED to APPROVED must be rejected
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.dist_mgr, async (tx) => {
+        await tx.query(
+          `
+            UPDATE tour_plans
+            SET approval_status = 'APPROVED',
+                approved_by_id = $1,
+                reviewed_at = CURRENT_TIMESTAMP,
+                review_remarks = 'Attempting direct single approval'
+            WHERE id = $2;
+          `,
+          [FIXTURES.dist_mgr.emp_id, highBudgetPlanId]
+        );
+      });
+    },
+    /High Budget Dual Approval Violation: Tour plan exceeding ₹10,000 must receive District Manager Tier 1 sign-off before final approval/i,
+    "High budget tours must not allow single-step approval"
+  );
+
+  // 3. District Manager executes Tier 1 sign-off -> status moves to PENDING_PROGRAMME_APPROVAL
   await asUser(FIXTURES.dist_mgr, async (tx) => {
     const res = await tx.query(
       `
         UPDATE tour_plans
-        SET approval_status = 'APPROVED',
-            approved_by_id = $1,
-            reviewed_at = CURRENT_TIMESTAMP,
-            review_remarks = 'District Manager sign-off on high budget study tour'
+        SET approval_status = 'PENDING_PROGRAMME_APPROVAL',
+            district_approved_by_id = $1,
+            district_approved_at = CURRENT_TIMESTAMP,
+            district_review_remarks = 'District Manager Tier 1 sign-off on high budget study tour'
         WHERE id = $2
-        RETURNING approval_status;
+        RETURNING approval_status, district_approved_by_id;
       `,
       [FIXTURES.dist_mgr.emp_id, highBudgetPlanId]
     );
+    assert.equal(res.rows[0].approval_status, "PENDING_PROGRAMME_APPROVAL");
+    assert.equal(res.rows[0].district_approved_by_id, FIXTURES.dist_mgr.emp_id);
+  });
+
+  // 4. Same District Manager cannot execute Tier 2 (Separation of duties / Distinct account invariant)
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.dist_mgr, async (tx) => {
+        await tx.query(
+          `
+            UPDATE tour_plans
+            SET approval_status = 'APPROVED',
+                programme_approved_by_id = $1,
+                programme_approved_at = CURRENT_TIMESTAMP,
+                programme_review_remarks = 'DM attempting to also approve Tier 2'
+            WHERE id = $2;
+          `,
+          [FIXTURES.dist_mgr.emp_id, highBudgetPlanId]
+        );
+      });
+    },
+    /High budget dual approvals must originate from distinct employee accounts|requires Programme Manager/i,
+    "The same employee cannot execute both Tier 1 and Tier 2 approvals"
+  );
+
+  // 5. Submitting employee cannot approve Tier 2 (Anti-self-approval)
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.field_emp_1, async (tx) => {
+        const res = await tx.query(
+          `
+            UPDATE tour_plans
+            SET approval_status = 'APPROVED',
+                programme_approved_by_id = $1,
+                programme_approved_at = CURRENT_TIMESTAMP,
+                programme_review_remarks = 'Self-approval attempt'
+            WHERE id = $2
+            RETURNING id;
+          `,
+          [FIXTURES.field_emp_1.emp_id, highBudgetPlanId]
+        );
+        if (res.rows.length === 0) {
+          throw new Error("RLS blocked self-approval mutation");
+        }
+      });
+    },
+    /row-level security policy|Separation of Duties Violation|cannot approve|RLS blocked self-approval/i,
+    "Submitting employee cannot self-approve Tier 2"
+  );
+
+  // 6. Programme Manager executes Tier 2 final sign-off -> status moves to APPROVED
+  await asUser(FIXTURES.prog_mgr, async (tx) => {
+    const res = await tx.query(
+      `
+        UPDATE tour_plans
+        SET approval_status = 'APPROVED',
+            programme_approved_by_id = $1,
+            programme_approved_at = CURRENT_TIMESTAMP,
+            programme_review_remarks = 'Programme Manager Tier 2 final approval granted'
+        WHERE id = $2
+        RETURNING approval_status, district_approved_by_id, programme_approved_by_id;
+      `,
+      [FIXTURES.prog_mgr.emp_id, highBudgetPlanId]
+    );
     assert.equal(res.rows[0].approval_status, "APPROVED");
+    assert.equal(res.rows[0].district_approved_by_id, FIXTURES.dist_mgr.emp_id);
+    assert.equal(res.rows[0].programme_approved_by_id, FIXTURES.prog_mgr.emp_id);
   });
 });
 
@@ -768,10 +895,12 @@ test("11. Tour Report Unlock Gate: Tour Report Rejected if Tour Plan is Not APPR
           `
             INSERT INTO tour_reports (
               tour_plan_id, employee_id, actual_start_date, actual_end_date,
-              actual_places_visited, actual_activities_summary, outcomes, total_expenses_claimed
+              actual_places_visited, actual_activities_summary, outcomes,
+              total_expenses_claimed, expense_breakdown
             ) VALUES (
               $1, $2, '2026-11-12', '2026-11-13',
-              'Dahod', 'Activities', 'Outcomes', 200.00
+              'Dahod', 'Activities', 'Outcomes',
+              200.00, '[{"category":"TRAVEL","amount":200}]'::jsonb
             );
           `,
           [unapprovedPlanId, FIXTURES.field_emp_2.emp_id]
@@ -827,18 +956,18 @@ test("13. Tour Report Expense Policy: Claims > ₹500 Mandate Receipt Photo", as
             INSERT INTO tour_reports (
               tour_plan_id, employee_id, actual_start_date, actual_end_date,
               actual_places_visited, actual_activities_summary, outcomes,
-              total_expenses_claimed, expense_receipt_storage_path, approval_status
+              total_expenses_claimed, expense_breakdown, expense_receipt_storage_path, approval_status
             ) VALUES (
               $1, $2, '2026-11-20', '2026-11-22',
               'Surat Regional Office', 'Met coordinator', 'All objectives met',
-              1200.00, NULL, 'SUBMITTED'
+              1200.00, '[{"category":"TRAVEL","amount":1200}]'::jsonb, NULL, 'SUBMITTED'
             );
           `,
           [approvedPlanId, FIXTURES.field_emp_1.emp_id]
         );
       });
     },
-    /chk_tour_reports_receipt_required/i,
+    /chk_tour_reports_receipt_required|Expense Policy Violation|mandate photo evidence/i,
     "chk_tour_reports_receipt_required must enforce photo receipts on claims > ₹500"
   );
 
@@ -849,11 +978,11 @@ test("13. Tour Report Expense Policy: Claims > ₹500 Mandate Receipt Photo", as
         INSERT INTO tour_reports (
           tour_plan_id, employee_id, actual_start_date, actual_end_date,
           actual_places_visited, actual_activities_summary, outcomes,
-          total_expenses_claimed, expense_receipt_storage_path, approval_status
+          total_expenses_claimed, expense_breakdown, expense_receipt_storage_path, approval_status
         ) VALUES (
           $1, $2, '2026-11-20', '2026-11-22',
           'Surat Regional Office', 'Met coordinator', 'All objectives met',
-          1200.00, 'tour_receipts/bus_and_lodging_1200.jpg', 'SUBMITTED'
+          1200.00, '[{"category":"TRAVEL","amount":1200}]'::jsonb, 'tour_receipts/bus_and_lodging_1200.jpg', 'SUBMITTED'
         ) RETURNING id, total_expenses_claimed;
       `,
       [approvedPlanId, FIXTURES.field_emp_1.emp_id]
@@ -959,7 +1088,7 @@ test("16. Offline Recovery & Idempotency Key De-duplication", async () => {
               employee_id, project_id, visit_date, district_id, block_id, location_name,
               purpose, activity_undertaken, persons_met, outcome, client_mutation_id, approval_status
             ) VALUES (
-              $1, $2, $3, $4, $5, 'Offline Sync Site',
+              $1, $2, $3, $4, $5, 'Offline Sync Replay Site',
               'Offline capture retry', 'Activity', 'Persons', 'Outcome', $6, 'SUBMITTED'
             );
           `,
@@ -1027,6 +1156,318 @@ test("17. Geographic & Managerial Access Restrictions", async () => {
     );
     assert.equal(res.rows[0].approval_status, "APPROVED");
   });
+});
+
+test("18. Finding B: Itemized Expense Breakdown Validation & Boundary Tests", async () => {
+  const approvedPlanId = "80000000-0000-0000-0000-000000000001";
+
+  // 18.1 Mismatch between total_expenses_claimed and itemized sum must fail
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.field_emp_1, async (tx) => {
+        await tx.query(
+          `
+            INSERT INTO tour_reports (
+              tour_plan_id, employee_id, actual_start_date, actual_end_date,
+              actual_places_visited, actual_activities_summary, outcomes,
+              total_expenses_claimed, expense_breakdown, approval_status
+            ) VALUES (
+              $1, $2, '2026-11-15', '2026-11-18',
+              'Dahod', 'Activities', 'Outcomes',
+              500.00, '[{"category":"TRAVEL","amount":400}]'::jsonb, 'SUBMITTED'
+            );
+          `,
+          [approvedPlanId, FIXTURES.field_emp_1.emp_id]
+        );
+      });
+    },
+    /Expense Reconciliation Violation: Claimed total/i,
+    "Claimed total not matching sum of line items must be rejected"
+  );
+
+  // 18.2 Negative amount in line item must fail
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.field_emp_1, async (tx) => {
+        await tx.query(
+          `
+            INSERT INTO tour_reports (
+              tour_plan_id, employee_id, actual_start_date, actual_end_date,
+              actual_places_visited, actual_activities_summary, outcomes,
+              total_expenses_claimed, expense_breakdown, approval_status
+            ) VALUES (
+              $1, $2, '2026-11-15', '2026-11-18',
+              'Dahod', 'Activities', 'Outcomes',
+              100.00, '[{"category":"TRAVEL","amount":-100}]'::jsonb, 'SUBMITTED'
+            );
+          `,
+          [approvedPlanId, FIXTURES.field_emp_1.emp_id]
+        );
+      });
+    },
+    /Expense Validation Violation: Item 1 contains negative amount/i,
+    "Negative itemized amounts must be rejected"
+  );
+
+  // 18.3 Invalid category in line item must fail
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.field_emp_1, async (tx) => {
+        await tx.query(
+          `
+            INSERT INTO tour_reports (
+              tour_plan_id, employee_id, actual_start_date, actual_end_date,
+              actual_places_visited, actual_activities_summary, outcomes,
+              total_expenses_claimed, expense_breakdown, approval_status
+            ) VALUES (
+              $1, $2, '2026-11-15', '2026-11-18',
+              'Dahod', 'Activities', 'Outcomes',
+              200.00, '[{"category":"ENTERTAINMENT","amount":200}]'::jsonb, 'SUBMITTED'
+            );
+          `,
+          [approvedPlanId, FIXTURES.field_emp_1.emp_id]
+        );
+      });
+    },
+    /invalid category "ENTERTAINMENT"/i,
+    "Unauthorized expense categories must be rejected"
+  );
+
+  // 18.4 Boundary Case: ₹0.00 (No line items, total 0.00, no receipt) -> Succeeds
+  const resZero = await asUser(FIXTURES.field_emp_1, async (tx) => {
+    return await tx.query(
+      `
+        INSERT INTO tour_reports (
+          tour_plan_id, employee_id, actual_start_date, actual_end_date,
+          actual_places_visited, actual_activities_summary, outcomes,
+          total_expenses_claimed, expense_breakdown, approval_status
+        ) VALUES (
+          $1, $2, '2026-11-15', '2026-11-18',
+          'Local Dahod Center', 'No expense review', 'Pass',
+          0.00, '[]'::jsonb, 'SUBMITTED'
+        ) RETURNING id, total_expenses_claimed;
+      `,
+      [approvedPlanId, FIXTURES.field_emp_1.emp_id]
+    );
+  });
+  assert.equal(Number(resZero.rows[0].total_expenses_claimed), 0);
+
+  // 18.5 Boundary Case: ₹500.00 (Exactly at threshold, no receipt required) -> Succeeds
+  const resFiveHundred = await asUser(FIXTURES.field_emp_1, async (tx) => {
+    return await tx.query(
+      `
+        INSERT INTO tour_reports (
+          tour_plan_id, employee_id, actual_start_date, actual_end_date,
+          actual_places_visited, actual_activities_summary, outcomes,
+          total_expenses_claimed, expense_breakdown, approval_status
+        ) VALUES (
+          $1, $2, '2026-11-15', '2026-11-18',
+          'Limkheda Office', 'Audit review', 'Passed',
+          500.00, '[{"category":"TRAVEL","amount":500}]'::jsonb, 'SUBMITTED'
+        ) RETURNING id, total_expenses_claimed;
+      `,
+      [approvedPlanId, FIXTURES.field_emp_1.emp_id]
+    );
+  });
+  assert.equal(Number(resFiveHundred.rows[0].total_expenses_claimed), 500);
+
+  // 18.6 Boundary Case: ₹500.01 (Exceeds threshold by 1 paisa, missing receipt) -> Rejection
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.field_emp_1, async (tx) => {
+        await tx.query(
+          `
+            INSERT INTO tour_reports (
+              tour_plan_id, employee_id, actual_start_date, actual_end_date,
+              actual_places_visited, actual_activities_summary, outcomes,
+              total_expenses_claimed, expense_breakdown, approval_status
+            ) VALUES (
+              $1, $2, '2026-11-15', '2026-11-18',
+              'Limkheda Office', 'Audit review', 'Passed',
+              500.01, '[{"category":"TRAVEL","amount":500.01}]'::jsonb, 'SUBMITTED'
+            );
+          `,
+          [approvedPlanId, FIXTURES.field_emp_1.emp_id]
+        );
+      });
+    },
+    /Expense Policy Violation: Travel claims exceeding ₹500 mandate photo evidence/i,
+    "₹500.01 without receipt must be rejected by expense policy"
+  );
+});
+
+test("19. Finding C: Storage Object-Level Security & Granular RLS Policies", async () => {
+  // 19.1 Employee 1 uploads receipt into 'receipts' bucket with their employee ID in path
+  await asUser(FIXTURES.field_emp_1, async (tx) => {
+    await tx.query(
+      `
+        INSERT INTO storage.objects (bucket_id, name)
+        VALUES ('receipts', 'tour_receipts/receipt_${FIXTURES.field_emp_1.emp_id}_12345.jpg');
+      `
+    );
+  });
+
+  // 19.2 Employee 2 attempting to upload into Employee 1's path must be denied by RLS
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.field_emp_2, async (tx) => {
+        await tx.query(
+          `
+            INSERT INTO storage.objects (bucket_id, name)
+            VALUES ('receipts', 'tour_receipts/receipt_${FIXTURES.field_emp_1.emp_id}_hack.jpg');
+          `
+        );
+      });
+    },
+    /row-level security policy/i,
+    "Employee 2 must not be able to upload object with Employee 1 ID in path"
+  );
+
+  // 19.3 Employee 1 can read their own receipt
+  await asUser(FIXTURES.field_emp_1, async (tx) => {
+    const res = await tx.query(
+      `SELECT name FROM storage.objects WHERE bucket_id = 'receipts';`
+    );
+    assert.ok(res.rows.length >= 1);
+  });
+
+  // 19.4 Block Manager (supervisor) can view subordinate employee 1's receipt
+  await asUser(FIXTURES.block_mgr, async (tx) => {
+    const res = await tx.query(
+      `SELECT name FROM storage.objects WHERE bucket_id = 'receipts' AND name LIKE '%${FIXTURES.field_emp_1.emp_id}%';`
+    );
+    assert.ok(res.rows.length >= 1, "Block manager must be able to view subordinate receipts");
+  });
+
+  // 19.5 Unrelated employee (field_emp_limkheda in different block/reporting line) cannot view Employee 1's receipt
+  await asUser(FIXTURES.field_emp_limkheda, async (tx) => {
+    const res = await tx.query(
+      `SELECT name FROM storage.objects WHERE bucket_id = 'receipts' AND name LIKE '%${FIXTURES.field_emp_1.emp_id}%';`
+    );
+    assert.equal(res.rows.length, 0, "Unrelated employee must not see Employee 1 receipts");
+  });
+});
+
+test("20. Finding D: Database-Level Permanent Immutability on Approved Records", async () => {
+  const approvedVisitId = "70000000-0000-0000-0000-000000000005"; // Approved in test 5
+  const approvedPlanId = "80000000-0000-0000-0000-000000000001"; // Approved in test 9
+  const approvedReportId = "90000000-0000-0000-0000-000000000001"; // Approved in test 14
+
+  // 20.1 Approved Field Visit is permanently immutable
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.super_admin, async (tx) => {
+        await tx.query(
+          `
+            UPDATE field_visits
+            SET purpose = 'Altered after approval'
+            WHERE id = $1;
+          `,
+          [approvedVisitId]
+        );
+      });
+    },
+    /Security Invariant Violation: Approved records are permanently immutable/i,
+    "Approved field visit must be permanently immutable against any UPDATE"
+  );
+
+  // 20.2 Approved Tour Plan is permanently immutable
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.super_admin, async (tx) => {
+        await tx.query(
+          `
+            UPDATE tour_plans
+            SET estimated_budget = 99999.00
+            WHERE id = $1;
+          `,
+          [approvedPlanId]
+        );
+      });
+    },
+    /Security Invariant Violation: Approved records are permanently immutable/i,
+    "Approved tour plan must be permanently immutable against any UPDATE"
+  );
+
+  // 20.3 Approved Tour Report is permanently immutable
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.super_admin, async (tx) => {
+        await tx.query(
+          `
+            UPDATE tour_reports
+            SET total_expenses_claimed = 50000.00
+            WHERE id = $1;
+          `,
+          [approvedReportId]
+        );
+      });
+    },
+    /Security Invariant Violation: Approved records are permanently immutable/i,
+    "Approved tour report must be permanently immutable against any UPDATE"
+  );
+});
+
+test("21. Finding E: Free-Text Location Deduplication & Authorized Tour-Linked Visits", async () => {
+  const visitDate = "2026-12-10";
+
+  // 21.1 First submission with free-text location name
+  await asUser(FIXTURES.field_emp_1, async (tx) => {
+    await tx.query(
+      `
+        INSERT INTO field_visits (
+          employee_id, project_id, visit_date, district_id, block_id, location_name,
+          purpose, activity_undertaken, persons_met, outcome, approval_status
+        ) VALUES (
+          $1, $2, $3, $4, $5, '  Khedut Training Center  ',
+          'Training setup', 'Activity', 'Persons', 'Outcome', 'SUBMITTED'
+        );
+      `,
+      [FIXTURES.field_emp_1.emp_id, FIXTURES.proj_alpha, visitDate, FIXTURES.dist_dahod, FIXTURES.block_jhalod]
+    );
+  });
+
+  // 21.2 Second submission on same date with case/whitespace-differing free-text location name
+  await assert.rejects(
+    async () => {
+      await asUser(FIXTURES.field_emp_1, async (tx) => {
+        await tx.query(
+          `
+            INSERT INTO field_visits (
+              employee_id, project_id, visit_date, district_id, block_id, location_name,
+              purpose, activity_undertaken, persons_met, outcome, approval_status
+            ) VALUES (
+              $1, $2, $3, $4, $5, 'khedut training center',
+              'Duplicate free text', 'Activity', 'Persons', 'Outcome', 'SUBMITTED'
+            );
+          `,
+          [FIXTURES.field_emp_1.emp_id, FIXTURES.proj_alpha, visitDate, FIXTURES.dist_dahod, FIXTURES.block_jhalod]
+        );
+      });
+    },
+    /Duplicate visit: A field visit for location|duplicate key|uq_field_visit_emp_date_freetext/i,
+    "Normalized free-text duplicate location visits must be rejected"
+  );
+
+  // 21.3 Tour-linked visit during an approved tour period (2026-11-16 within Tour Report 1: 2026-11-15 to 2026-11-18)
+  const approvedReportId = "90000000-0000-0000-0000-000000000001";
+  const tourLinkedVisitRes = await asUser(FIXTURES.field_emp_1, async (tx) => {
+    return await tx.query(
+      `
+        INSERT INTO field_visits (
+          employee_id, project_id, visit_date, district_id, block_id, location_name,
+          purpose, activity_undertaken, persons_met, outcome, tour_report_id, approval_status
+        ) VALUES (
+          $1, $2, '2026-11-16', $3, $4, 'Limkheda Tour Village Sub-visit',
+          'Tour-linked field inspection', 'Inspection during tour', 'Village leaders',
+          'Outcomes recorded in tour report', $5, 'SUBMITTED'
+        ) RETURNING id, tour_report_id, approval_status;
+      `,
+      [FIXTURES.field_emp_1.emp_id, FIXTURES.proj_alpha, FIXTURES.dist_dahod, FIXTURES.block_jhalod, approvedReportId]
+    );
+  });
+  assert.equal(tourLinkedVisitRes.rows.length, 1);
+  assert.equal(tourLinkedVisitRes.rows[0].tour_report_id, approvedReportId);
 });
 
 test("99. Cleanup and Close Engine", async () => {

@@ -439,6 +439,8 @@ export default function ToursPage() {
     switch (status) {
       case "APPROVED":
         return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]">APPROVED</span>;
+      case "PENDING_PROGRAMME_APPROVAL":
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300">PENDING PROG MGR (TIER 2)</span>;
       case "SUBMITTED":
         return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">SUBMITTED</span>;
       case "RETURNED_FOR_CORRECTION":
@@ -458,9 +460,14 @@ export default function ToursPage() {
       employee.primary_role
     );
 
-  const pendingSubordinatePlans = tourPlans.filter(
-    (p) => p.approval_status === "SUBMITTED" && p.employee_id !== employee?.id
-  );
+  const pendingSubordinatePlans = tourPlans.filter((p) => {
+    if (p.employee_id === employee?.id) return false;
+    if (p.approval_status === "SUBMITTED") return true;
+    if (p.approval_status === "PENDING_PROGRAMME_APPROVAL") {
+      return ["PROGRAMME_MANAGER", "STATE_MANAGER", "SUPER_ADMIN"].includes(employee?.primary_role || "");
+    }
+    return false;
+  });
 
   const pendingSubordinateReports = tourReports.filter(
     (r) => r.approval_status === "SUBMITTED" && r.employee_id !== employee?.id
@@ -723,6 +730,7 @@ export default function ToursPage() {
                     >
                       <option value="ALL">All Statuses</option>
                       <option value="SUBMITTED">Submitted</option>
+                      <option value="PENDING_PROGRAMME_APPROVAL">Pending Prog Mgr (Tier 2)</option>
                       <option value="APPROVED">Approved</option>
                       <option value="RETURNED_FOR_CORRECTION">Returned</option>
                       <option value="REJECTED">Rejected</option>
@@ -1145,6 +1153,15 @@ export default function ToursPage() {
                       {pendingSubordinatePlans.map((plan) => {
                         const isHighBudget = Number(plan.estimated_budget) > 10000;
                         const isBlockManager = employee?.primary_role === "BLOCK_MANAGER";
+                        const isProgrammeManager = ["PROGRAMME_MANAGER", "STATE_MANAGER", "SUPER_ADMIN"].includes(employee?.primary_role || "");
+                        const isTier2Pending = plan.approval_status === "PENDING_PROGRAMME_APPROVAL";
+                        const isSameAsTier1Approver = plan.district_approved_by_id === employee?.id;
+
+                        const canApprove = isTier2Pending
+                          ? isProgrammeManager && !isSameAsTier1Approver
+                          : isHighBudget
+                          ? !isBlockManager
+                          : true;
 
                         return (
                           <div
@@ -1162,6 +1179,7 @@ export default function ToursPage() {
                               </div>
 
                               <div className="flex items-center gap-2">
+                                {getStatusBadge(plan.approval_status)}
                                 {isHighBudget && (
                                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
                                     High Budget (&gt;₹10,000)
@@ -1178,13 +1196,31 @@ export default function ToursPage() {
                               <p><strong className="text-[#64748B]">Activities:</strong> {plan.planned_activities}</p>
                             </div>
 
-                            {isHighBudget && isBlockManager && (
+                            {isHighBudget && !isTier2Pending && isBlockManager && (
                               <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-800 flex items-center gap-2">
                                 <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
                                 <span>
-                                  Dual Approval Rule: Tours exceeding ₹10,000 must be reviewed by District Manager or
-                                  Programme Manager.
+                                  Dual Approval Rule: Tours exceeding ₹10,000 must receive Tier 1 District Manager sign-off followed by Programme Manager review.
                                 </span>
+                              </div>
+                            )}
+
+                            {isTier2Pending && (
+                              <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-lg text-[11px] text-blue-900 space-y-1">
+                                <div className="font-semibold flex items-center gap-1.5">
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-700" />
+                                  Tier 1 Approved: {plan.district_reviewer?.full_name || "District Manager"}
+                                </div>
+                                {plan.district_review_remarks && (
+                                  <div className="text-[10px] text-blue-800 italic">
+                                    &ldquo;{plan.district_review_remarks}&rdquo;
+                                  </div>
+                                )}
+                                {isSameAsTier1Approver && (
+                                  <div className="text-[10px] text-rose-700 font-bold">
+                                    Separation of Duties: As Tier 1 approver, you cannot provide Tier 2 sign-off.
+                                  </div>
+                                )}
                               </div>
                             )}
 
@@ -1199,14 +1235,19 @@ export default function ToursPage() {
                                     type: "PLAN",
                                     recordId: plan.id,
                                     action: "APPROVE",
-                                    remarks: "Approved",
+                                    remarks: isTier2Pending ? "Programme Manager Approval" : "District Manager Approval",
                                     isSubmitting: false,
                                   })
                                 }
-                                disabled={isHighBudget && isBlockManager}
+                                disabled={!canApprove}
                                 className="h-7 text-xs bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] hover:bg-[#DCFCE7]"
                               >
-                                <Check className="w-3.5 h-3.5 mr-1" /> Approve Plan
+                                <Check className="w-3.5 h-3.5 mr-1" />
+                                {isTier2Pending
+                                  ? "Approve Tier 2 (PM Final)"
+                                  : isHighBudget
+                                  ? "Approve Tier 1 (DM Sign-off)"
+                                  : "Approve Plan"}
                               </Button>
 
                               <Button

@@ -138,6 +138,7 @@ test("0. Isolated PostgreSQL Engine Bootstrap & Migration Sequence Execution", a
     "20261027000002_phase7_work_planning_and_task_management.sql",
     "20261027000003_phase7_remediation_and_security_hardening.sql",
     "20261105000001_phase8_field_visits_and_tour_management.sql",
+    "20261106000001_phase8_1_remediation_and_security_hardening.sql",
   ];
 
   for (const file of migrationFiles) {
@@ -611,7 +612,7 @@ test("9. DAT-03 & Database Check Constraints Verification", async () => {
         );
       `);
     },
-    /chk_tour_reports_expenses/i,
+    /chk_tour_reports_expenses|Expense Validation Violation|total_expenses_claimed must be a non-negative/i,
     "chk_tour_reports_expenses must reject negative expense claim amounts"
   );
 });

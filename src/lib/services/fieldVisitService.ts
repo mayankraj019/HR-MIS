@@ -34,6 +34,7 @@ export class FieldVisitService {
       communityInstitutionId?: string | null;
       locationName?: string | null;
       excludeVisitId?: string;
+      tourReportId?: string | null;
     }
   ): Promise<{ isDuplicate: boolean; reason?: string; conflictingRecordId?: string }> {
     try {
@@ -85,21 +86,91 @@ export class FieldVisitService {
         }
       }
 
-      // 3. Check if date is already covered by an approved Tour Report
-      const { data: tourMatches } = await (supabase as any)
-        .from("tour_reports")
-        .select("id, actual_start_date, actual_end_date, actual_places_visited")
-        .eq("employee_id", employeeId)
-        .lte("actual_start_date", visitDate)
-        .gte("actual_end_date", visitDate)
-        .eq("approval_status", "APPROVED");
+      // 3. Check for normalized free-text location deduplication
+      if (!options.villageId && options.locationName && options.locationName.trim().length > 0) {
+        const normLocation = options.locationName.trim().toLowerCase();
+        let ftQuery = (supabase as any)
+          .from("field_visits")
+          .select("id, visit_date, location_name")
+          .eq("employee_id", employeeId)
+          .eq("visit_date", visitDate)
+          .is("village_id", null)
+          .in("approval_status", ["SUBMITTED", "APPROVED"]);
 
-      if (tourMatches && tourMatches.length > 0) {
-        return {
-          isDuplicate: true,
-          reason: `Date ${visitDate} is already covered under approved Tour Report (${tourMatches[0].actual_places_visited}).`,
-          conflictingRecordId: tourMatches[0].id,
-        };
+        if (options.excludeVisitId) {
+          ftQuery = ftQuery.neq("id", options.excludeVisitId);
+        }
+
+        const { data: ftMatches } = await ftQuery;
+        if (ftMatches && ftMatches.length > 0) {
+          const match = ftMatches.find(
+            (m: any) => m.location_name && m.location_name.trim().toLowerCase() === normLocation
+          );
+          if (match) {
+            return {
+              isDuplicate: true,
+              reason: `A field visit for location "${options.locationName.trim()}" is already recorded on ${visitDate}.`,
+              conflictingRecordId: match.id,
+            };
+          }
+        }
+      }
+
+      // 4. Cross-Workflow Validation: Tour Linkage vs Tour Date Conflict
+      if (options.tourReportId) {
+        // Tour-linked visit: validate referenced tour report
+        const { data: tourReport, error: trErr } = await (supabase as any)
+          .from("tour_reports")
+          .select("id, employee_id, actual_start_date, actual_end_date, approval_status")
+          .eq("id", options.tourReportId)
+          .single();
+
+        if (trErr || !tourReport) {
+          return {
+            isDuplicate: true,
+            reason: `Referenced tour report ${options.tourReportId} does not exist.`,
+          };
+        }
+
+        if (tourReport.employee_id !== employeeId) {
+          return {
+            isDuplicate: true,
+            reason: "Referenced tour report belongs to a different employee.",
+          };
+        }
+
+        if (tourReport.approval_status !== "APPROVED") {
+          return {
+            isDuplicate: true,
+            reason: `Referenced tour report is not approved (current status: ${tourReport.approval_status}).`,
+          };
+        }
+
+        if (visitDate < tourReport.actual_start_date || visitDate > tourReport.actual_end_date) {
+          return {
+            isDuplicate: true,
+            reason: `Visit date ${visitDate} is outside the approved tour period (${tourReport.actual_start_date} to ${tourReport.actual_end_date}).`,
+          };
+        }
+
+        // Legitimate tour-linked visit: authorized, no conflict!
+      } else {
+        // Standalone visit: ensure it does not conflict with an approved Tour Report covering this date
+        const { data: tourMatches } = await (supabase as any)
+          .from("tour_reports")
+          .select("id, actual_start_date, actual_end_date, actual_places_visited")
+          .eq("employee_id", employeeId)
+          .lte("actual_start_date", visitDate)
+          .gte("actual_end_date", visitDate)
+          .eq("approval_status", "APPROVED");
+
+        if (tourMatches && tourMatches.length > 0) {
+          return {
+            isDuplicate: true,
+            reason: `Date ${visitDate} is already covered under approved Tour Report (${tourMatches[0].actual_places_visited}). Link the visit via tour_report_id if conducted during the tour.`,
+            conflictingRecordId: tourMatches[0].id,
+          };
+        }
       }
 
       return { isDuplicate: false };
@@ -151,6 +222,7 @@ export class FieldVisitService {
         villageId: payload.villageId,
         communityInstitutionId: payload.communityInstitutionId,
         locationName: payload.locationName,
+        tourReportId: payload.tourReportId,
       }
     );
 

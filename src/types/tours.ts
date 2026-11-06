@@ -6,7 +6,7 @@
 import { ApprovalStatus } from "./database";
 
 export interface ExpenseItem {
-  category: "TRAVEL" | "LODGING" | "BOARDING" | "LOCAL_CONVEYANCE" | "INCIDENTALS" | "OTHER";
+  category: "TRAVEL" | "LODGING" | "FOOD" | "INCIDENTAL" | "OTHER";
   description: string;
   amount: number;
   receiptStoragePath?: string | null;
@@ -28,6 +28,12 @@ export interface TourPlanRow {
   approved_by_id: string | null;
   reviewed_at: string | null;
   review_remarks: string | null;
+  district_approved_by_id?: string | null;
+  district_approved_at?: string | null;
+  district_review_remarks?: string | null;
+  programme_approved_by_id?: string | null;
+  programme_approved_at?: string | null;
+  programme_review_remarks?: string | null;
   submitted_at: string | null;
   client_mutation_id: string | null;
   created_at: string;
@@ -120,6 +126,14 @@ export interface TourPlanWithDetails extends TourPlanRow {
     department?: string;
   };
   reviewer?: {
+    id: string;
+    full_name: string;
+  } | null;
+  district_reviewer?: {
+    id: string;
+    full_name: string;
+  } | null;
+  programme_reviewer?: {
     id: string;
     full_name: string;
   } | null;

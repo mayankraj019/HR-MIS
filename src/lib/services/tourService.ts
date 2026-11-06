@@ -177,6 +177,8 @@ export class TourService {
         *,
         employee:employees!employee_id(id, employee_code, full_name, designation, department),
         reviewer:employees!approved_by_id(id, full_name),
+        district_reviewer:employees!district_approved_by_id(id, full_name),
+        programme_reviewer:employees!programme_approved_by_id(id, full_name),
         project:projects!project_id(id, project_name, project_code),
         district:geographic_districts!district_id(id, district_name, district_code),
         report:tour_reports(id, approval_status, total_expenses_claimed)
@@ -231,6 +233,8 @@ export class TourService {
         *,
         employee:employees!employee_id(id, employee_code, full_name, designation, department),
         reviewer:employees!approved_by_id(id, full_name),
+        district_reviewer:employees!district_approved_by_id(id, full_name),
+        programme_reviewer:employees!programme_approved_by_id(id, full_name),
         project:projects!project_id(id, project_name, project_code),
         district:geographic_districts!district_id(id, district_name, district_code),
         report:tour_reports(id, approval_status, total_expenses_claimed)
@@ -247,7 +251,7 @@ export class TourService {
 
   /**
    * Manager review for Tour Plan: APPROVE, REJECT, or RETURN_FOR_CORRECTION.
-   * Enforces Anti-Self-Approval, Dual-approval check for high budget (> ₹10k), and remarks.
+   * Enforces Anti-Self-Approval, Dual-approval workflow for high budget (> ₹10k), and remarks.
    */
   static async reviewTourPlan(
     payload: ReviewTourPlanPayload,
@@ -265,34 +269,87 @@ export class TourService {
       throw new ValidationError("Tour plan is already approved.");
     }
 
+    const isHighBudget = Number(plan.estimated_budget) > 10000;
+    const nowIso = new Date().toISOString();
     const updates: Record<string, unknown> = {
-      approved_by_id: currentEmployeeId,
-      reviewed_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      updated_at: nowIso,
     };
 
     if (payload.action === "APPROVE") {
-      // High Budget Tours (> ₹10,000) Dual Approval Policy Warning
-      if (Number(plan.estimated_budget) > 10000 && currentRole === "BLOCK_MANAGER") {
-        throw new PermissionError(
-          "High Budget Policy Violation: Tours exceeding ₹10,000 require District Manager or Programme Manager approval (Workflow 3)."
-        );
+      if (isHighBudget) {
+        if (plan.approval_status === "SUBMITTED") {
+          // Tier 1: District Manager Approval
+          if (!["DISTRICT_MANAGER", "STATE_MANAGER", "ADMIN", "SUPER_ADMIN"].includes(currentRole)) {
+            throw new PermissionError(
+              "High Budget Dual Approval: Tier 1 approval for tours exceeding ₹10,000 requires District Manager or State Manager role."
+            );
+          }
+          updates.approval_status = "PENDING_PROGRAMME_APPROVAL";
+          updates.district_approved_by_id = currentEmployeeId;
+          updates.district_approved_at = nowIso;
+          updates.district_review_remarks = payload.remarks ? payload.remarks.trim() : "District Manager Tier 1 Approval";
+          updates.review_remarks = updates.district_review_remarks;
+        } else if (plan.approval_status === "PENDING_PROGRAMME_APPROVAL") {
+          // Tier 2: Programme Manager Final Approval
+          if (!["PROGRAMME_MANAGER", "STATE_MANAGER", "ADMIN", "SUPER_ADMIN"].includes(currentRole)) {
+            throw new PermissionError(
+              "High Budget Dual Approval: Tier 2 approval for tours exceeding ₹10,000 requires Programme Manager or State Manager role."
+            );
+          }
+          // Distinct human approver check
+          if (plan.district_approved_by_id && plan.district_approved_by_id === currentEmployeeId && currentRole !== "SUPER_ADMIN") {
+            throw new PermissionError(
+              "Governance Invariant Violation: High budget dual approvals must originate from distinct employee accounts (District Manager != Programme Manager)."
+            );
+          }
+          updates.approval_status = "APPROVED";
+          updates.programme_approved_by_id = currentEmployeeId;
+          updates.programme_approved_at = nowIso;
+          updates.programme_review_remarks = payload.remarks ? payload.remarks.trim() : "Programme Manager Tier 2 Approval";
+          updates.approved_by_id = currentEmployeeId;
+          updates.reviewed_at = nowIso;
+          updates.review_remarks = updates.programme_review_remarks;
+        } else {
+          throw new ValidationError(
+            `Workflow Violation: Cannot approve tour plan from status ${plan.approval_status}.`
+          );
+        }
+      } else {
+        // Budget <= 10,000: Standard single manager approval
+        if (!["BLOCK_MANAGER", "DISTRICT_MANAGER", "PROGRAMME_MANAGER", "STATE_MANAGER", "ADMIN", "SUPER_ADMIN"].includes(currentRole)) {
+          throw new PermissionError("Authorization Violation: You do not possess approval authority for tour plans.");
+        }
+        updates.approval_status = "APPROVED";
+        updates.approved_by_id = currentEmployeeId;
+        updates.reviewed_at = nowIso;
+        updates.review_remarks = payload.remarks ? payload.remarks.trim() : "Approved";
       }
-
-      updates.approval_status = "APPROVED";
-      updates.review_remarks = payload.remarks ? payload.remarks.trim() : "Approved";
     } else if (payload.action === "REJECT") {
       if (!payload.remarks || payload.remarks.trim().length < 5) {
         throw new ValidationError("Mandatory Remarks Invariant: Rejection requires explanatory remarks (minimum 5 characters).");
       }
       updates.approval_status = "REJECTED";
+      updates.approved_by_id = currentEmployeeId;
+      updates.reviewed_at = nowIso;
       updates.review_remarks = payload.remarks.trim();
+      if (plan.approval_status === "PENDING_PROGRAMME_APPROVAL") {
+        updates.programme_review_remarks = payload.remarks.trim();
+      } else {
+        updates.district_review_remarks = payload.remarks.trim();
+      }
     } else if (payload.action === "RETURN_FOR_CORRECTION") {
       if (!payload.remarks || payload.remarks.trim().length < 5) {
         throw new ValidationError("Mandatory Remarks Invariant: Returning for correction requires specific instructions (minimum 5 characters).");
       }
       updates.approval_status = "RETURNED_FOR_CORRECTION";
+      updates.approved_by_id = currentEmployeeId;
+      updates.reviewed_at = nowIso;
       updates.review_remarks = payload.remarks.trim();
+      if (plan.approval_status === "PENDING_PROGRAMME_APPROVAL") {
+        updates.programme_review_remarks = payload.remarks.trim();
+      } else {
+        updates.district_review_remarks = payload.remarks.trim();
+      }
     }
 
     const { data, error } = await (supabase as any)
@@ -317,7 +374,8 @@ export class TourService {
    * Submits a Tour Report post-travel against an APPROVED Tour Plan.
    * Enforces:
    * 1. Referenced Tour Plan must be in 'APPROVED' status.
-   * 2. Claims > ₹500 mandate photo evidence of receipt/bill.
+   * 2. Itemized expense reconciliation and categories.
+   * 3. Claims > ₹500 mandate photo evidence of receipt/bill.
    */
   static async createTourReport(
     payload: CreateTourReportPayload,
@@ -347,10 +405,52 @@ export class TourService {
       throw new ValidationError("Tour outcomes and achievements are mandatory.");
     }
 
-    const totalExpenses = Number(payload.totalExpensesClaimed) || 0.0;
-    if (totalExpenses < 0) {
-      throw new ValidationError("Total expenses claimed cannot be negative.");
+    // Validate itemized expense breakdown
+    const rawBreakdown = payload.expenseBreakdown || [];
+    if (!Array.isArray(rawBreakdown)) {
+      throw new ValidationError("Expense breakdown must be an array.");
     }
+
+    const allowedCategories = ["TRAVEL", "LODGING", "FOOD", "INCIDENTAL", "OTHER"];
+    let itemizedSum = 0;
+
+    for (let i = 0; i < rawBreakdown.length; i++) {
+      const item = rawBreakdown[i];
+      if (!item.category || !allowedCategories.includes(item.category)) {
+        throw new ValidationError(
+          `Invalid expense category "${item?.category}". Allowed categories: TRAVEL, LODGING, FOOD, INCIDENTAL, OTHER.`
+        );
+      }
+      const amt = Number(item.amount);
+      if (isNaN(amt) || !isFinite(amt) || amt < 0) {
+        throw new ValidationError(
+          `Expense item ${i + 1} amount must be a finite non-negative number.`
+        );
+      }
+      itemizedSum += Math.round(amt * 100) / 100;
+    }
+    itemizedSum = Math.round(itemizedSum * 100) / 100;
+
+    const totalExpenses = Number(payload.totalExpensesClaimed) || 0.0;
+    if (isNaN(totalExpenses) || !isFinite(totalExpenses) || totalExpenses < 0) {
+      throw new ValidationError("Total expenses claimed cannot be negative or malformed.");
+    }
+
+    if (rawBreakdown.length > 0) {
+      if (Math.round(totalExpenses * 100) !== Math.round(itemizedSum * 100)) {
+        throw new ValidationError(
+          `Expense Reconciliation Violation: Claimed total (₹${totalExpenses.toFixed(2)}) does not match sum of itemized expenses (₹${itemizedSum.toFixed(2)}).`
+        );
+      }
+    } else {
+      if (totalExpenses > 0) {
+        throw new ValidationError(
+          `Expense Reconciliation Violation: Non-zero expense claim (₹${totalExpenses.toFixed(2)}) requires itemized expense breakdown.`
+        );
+      }
+    }
+
+    const verifiedTotal = rawBreakdown.length > 0 ? itemizedSum : totalExpenses;
 
     let receiptPath: string | null = payload.expenseReceiptStoragePath || null;
 
@@ -379,8 +479,8 @@ export class TourService {
       }
     }
 
-    // Expense Policy Rule: Claims > ₹500 mandate photo evidence of bill/receipt
-    if (totalExpenses > 500 && !receiptPath && payload.approvalStatus !== "DRAFT") {
+    // Expense Policy Rule: Claims > ₹500 mandate photo evidence of bill/receipt against verified total
+    if (verifiedTotal > 500 && !receiptPath && payload.approvalStatus !== "DRAFT") {
       throw new ValidationError(
         "Expense Policy Violation: Travel claims exceeding ₹500 mandate photo evidence of receipt or bill (Workflow 4)."
       );
@@ -397,8 +497,8 @@ export class TourService {
       actual_activities_summary: payload.actualActivitiesSummary.trim(),
       outcomes: payload.outcomes.trim(),
       differences_from_plan: payload.differencesFromPlan ? payload.differencesFromPlan.trim() : null,
-      total_expenses_claimed: totalExpenses,
-      expense_breakdown: payload.expenseBreakdown || [],
+      total_expenses_claimed: verifiedTotal,
+      expense_breakdown: rawBreakdown,
       expense_receipt_storage_path: receiptPath,
       latitude: payload.latitude !== undefined && payload.latitude !== null ? Number(payload.latitude) : null,
       longitude: payload.longitude !== undefined && payload.longitude !== null ? Number(payload.longitude) : null,

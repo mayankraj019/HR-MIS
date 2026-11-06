@@ -16,7 +16,7 @@ export type Json =
 export type AttendanceType = "MORNING_CHECKIN" | "EVENING_CHECKOUT" | "FIELD_LOCATION";
 export type AttendanceStatus = "PRESENT" | "LATE" | "HALF_DAY" | "ABSENT" | "ON_LEAVE" | "ON_TOUR";
 export type WorkLocationType = "OFFICE" | "FIELD";
-export type ApprovalStatus = "DRAFT" | "SUBMITTED" | "APPROVED" | "REJECTED" | "CANCELLED" | "RETURNED_FOR_CORRECTION";
+export type ApprovalStatus = "DRAFT" | "SUBMITTED" | "PENDING_PROGRAMME_APPROVAL" | "APPROVED" | "REJECTED" | "CANCELLED" | "RETURNED_FOR_CORRECTION";
 export type LeaveTransactionType = "ALLOCATION" | "DEBIT" | "CREDIT" | "EXPIRY";
 export type SystemAuditAction = "INSERT" | "UPDATE" | "DELETE";
 
@@ -762,6 +762,12 @@ export interface Database {
           approved_by_id: string | null;
           reviewed_at: string | null;
           review_remarks: string | null;
+          district_approved_by_id: string | null;
+          district_approved_at: string | null;
+          district_review_remarks: string | null;
+          programme_approved_by_id: string | null;
+          programme_approved_at: string | null;
+          programme_review_remarks: string | null;
           rejection_reason: string | null;
           submitted_at: string | null;
           created_by: string | null;
@@ -785,6 +791,12 @@ export interface Database {
           approved_by_id?: string | null;
           reviewed_at?: string | null;
           review_remarks?: string | null;
+          district_approved_by_id?: string | null;
+          district_approved_at?: string | null;
+          district_review_remarks?: string | null;
+          programme_approved_by_id?: string | null;
+          programme_approved_at?: string | null;
+          programme_review_remarks?: string | null;
           rejection_reason?: string | null;
           submitted_at?: string | null;
           created_by?: string | null;
@@ -808,6 +820,12 @@ export interface Database {
           approved_by_id?: string | null;
           reviewed_at?: string | null;
           review_remarks?: string | null;
+          district_approved_by_id?: string | null;
+          district_approved_at?: string | null;
+          district_review_remarks?: string | null;
+          programme_approved_by_id?: string | null;
+          programme_approved_at?: string | null;
+          programme_review_remarks?: string | null;
           rejection_reason?: string | null;
           submitted_at?: string | null;
           created_by?: string | null;
