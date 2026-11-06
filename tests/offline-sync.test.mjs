@@ -194,7 +194,13 @@ test("Data Integrity: Idempotency De-duplication vs Business Conflict Classifica
     const msg = (error.message || "").toLowerCase();
 
     if (code === "23505" || msg.includes("duplicate key") || msg.includes("unique constraint")) {
-      if (msg.includes("client_mutation_id")) {
+      if (
+        msg.includes("client_mutation_id") ||
+        msg.includes("mutation") ||
+        msg.includes("uq_performance_reviews_mutation") ||
+        msg.includes("uq_training_needs_mutation") ||
+        msg.includes("uq_training_nominations_mutation")
+      ) {
         return { status: "SYNCHRONIZED", isIdempotentConfirmation: true };
       }
       return { status: "CONFLICT", errorCode: "CONFLICT" };
@@ -222,6 +228,33 @@ test("Data Integrity: Idempotency De-duplication vs Business Conflict Classifica
   const replayResult = classifySyncError(replayError);
   assert.equal(replayResult.status, "SYNCHRONIZED");
   assert.equal(replayResult.isIdempotentConfirmation, true);
+
+  // Phase 10 Case A1: Performance review duplicate mutation replay
+  const perfReplay = {
+    code: "23505",
+    message: 'duplicate key value violates unique constraint "uq_performance_reviews_mutation"',
+  };
+  const perfResult = classifySyncError(perfReplay);
+  assert.equal(perfResult.status, "SYNCHRONIZED");
+  assert.equal(perfResult.isIdempotentConfirmation, true);
+
+  // Phase 10 Case A2: Training need duplicate mutation replay
+  const needReplay = {
+    code: "23505",
+    message: 'duplicate key value violates unique constraint "uq_training_needs_mutation"',
+  };
+  const needResult = classifySyncError(needReplay);
+  assert.equal(needResult.status, "SYNCHRONIZED");
+  assert.equal(needResult.isIdempotentConfirmation, true);
+
+  // Phase 10 Case A3: Training nomination duplicate mutation replay
+  const nomReplay = {
+    code: "23505",
+    message: 'duplicate key value violates unique constraint "uq_training_nominations_mutation"',
+  };
+  const nomResult = classifySyncError(nomReplay);
+  assert.equal(nomResult.status, "SYNCHRONIZED");
+  assert.equal(nomResult.isIdempotentConfirmation, true);
 
   // Case B: Business conflict: Employee already punched in for this date
   const punchConflict = {

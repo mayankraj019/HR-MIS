@@ -479,6 +479,100 @@ class SyncEngine {
           })
           .eq("id", cancelPayload.request_id);
         error = res.error;
+      } else if (mutation.type === "SELF_ASSESSMENT_SUBMIT") {
+        const payload = mutation.payload as Record<string, unknown>;
+        const kraAchievements = (payload.kraAchievements || []) as Record<string, unknown>[];
+
+        const { data: existingReview, error: fetchErr } = await (supabase as any)
+          .from("performance_reviews")
+          .select("id, status")
+          .eq("employee_id", mutation.employeeId)
+          .eq("period_id", payload.periodId)
+          .maybeSingle();
+
+        if (fetchErr) {
+          error = fetchErr;
+        } else {
+          let reviewId = existingReview?.id;
+          if (existingReview) {
+            const updateRes = await (supabase as any)
+              .from("performance_reviews")
+              .update({
+                self_achievements_summary: payload.selfAchievementsSummary,
+                self_assessment_comments: payload.selfAssessmentComments || null,
+                self_rating: payload.selfRating || null,
+                status: "SELF_ASSESSMENT_SUBMITTED",
+                self_assessment_submitted_at: new Date().toISOString(),
+                client_mutation_id: mutation.id,
+              })
+              .eq("id", existingReview.id)
+              .select("id")
+              .single();
+            error = updateRes.error;
+            reviewId = updateRes.data?.id || reviewId;
+          } else {
+            const insertRes = await (supabase as any)
+              .from("performance_reviews")
+              .insert({
+                employee_id: mutation.employeeId,
+                period_id: payload.periodId,
+                self_achievements_summary: payload.selfAchievementsSummary,
+                self_assessment_comments: payload.selfAssessmentComments || null,
+                self_rating: payload.selfRating || null,
+                status: "SELF_ASSESSMENT_SUBMITTED",
+                self_assessment_submitted_at: new Date().toISOString(),
+                client_mutation_id: mutation.id,
+              })
+              .select("id")
+              .single();
+            error = insertRes.error;
+            reviewId = insertRes.data?.id;
+          }
+
+          if (!error && reviewId && kraAchievements.length > 0) {
+            for (const item of kraAchievements) {
+              const kraRes = await (supabase as any)
+                .from("kra_review_items")
+                .upsert(
+                  {
+                    performance_review_id: reviewId,
+                    kra_id: item.kraId,
+                    employee_achievement: item.achievement,
+                    employee_self_remarks: item.selfRemarks || null,
+                  },
+                  { onConflict: "performance_review_id,kra_id" }
+                );
+              if (kraRes.error) {
+                error = kraRes.error;
+                break;
+              }
+            }
+          }
+        }
+      } else if (mutation.type === "TRAINING_NEED_IDENTIFY") {
+        const payload: Record<string, unknown> = {
+          client_mutation_id: mutation.id,
+          employee_id: (mutation.payload as any).employeeId || mutation.employeeId,
+          identified_by_id: mutation.employeeId,
+          skill_gap_or_topic: (mutation.payload as any).skillGapOrTopic,
+          justification: (mutation.payload as any).justification,
+          priority: (mutation.payload as any).priority || "MEDIUM",
+          proposed_timeline: (mutation.payload as any).proposedTimeline || null,
+          status: "IDENTIFIED",
+        };
+        const res = await (supabase as any).from("training_needs").insert(payload);
+        error = res.error;
+      } else if (mutation.type === "TRAINING_NOMINATION_SUBMIT") {
+        const payload: Record<string, unknown> = {
+          client_mutation_id: mutation.id,
+          training_id: (mutation.payload as any).trainingId || (mutation.payload as any).training_id,
+          employee_id: (mutation.payload as any).employeeId || (mutation.payload as any).employee_id || mutation.employeeId,
+          nominated_by_id: mutation.employeeId,
+          justification: (mutation.payload as any).justification || null,
+          status: "NOMINATED",
+        };
+        const res = await (supabase as any).from("training_nominations").insert(payload);
+        error = res.error;
       }
 
       if (!error) {
@@ -519,7 +613,13 @@ class SyncEngine {
 
     // 1. Conflict: Duplicate Key (PostgreSQL code 23505)
     if (code === "23505" || msg.includes("duplicate key") || msg.includes("unique constraint")) {
-      if (msg.includes("client_mutation_id")) {
+      if (
+        msg.includes("client_mutation_id") ||
+        msg.includes("mutation") ||
+        msg.includes("uq_performance_reviews_mutation") ||
+        msg.includes("uq_training_needs_mutation") ||
+        msg.includes("uq_training_nominations_mutation")
+      ) {
         // Idempotency de-duplication: Server already has this exact mutation!
         mutation.status = "SYNCHRONIZED";
         mutation.syncedAt = new Date().toISOString();
