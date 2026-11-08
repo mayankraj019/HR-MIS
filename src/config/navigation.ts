@@ -199,7 +199,12 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         title: "Onboarding & Exit",
         href: "/lifecycle",
         iconName: "UserCheck",
-        allowedRoles: ["SUPER_ADMIN", "STATE_MANAGER"],
+        allowedRoles: [
+          "SUPER_ADMIN",
+          "PROGRAMME_MANAGER",
+          "STATE_MANAGER",
+          "DISTRICT_MANAGER",
+        ],
         isMobilePrimary: false,
       },
       {
@@ -210,8 +215,10 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         allowedRoles: [
           "EMPLOYEE",
           "SUPER_ADMIN",
+          "PROGRAMME_MANAGER",
           "STATE_MANAGER",
           "DISTRICT_MANAGER",
+          "BLOCK_MANAGER",
         ],
         isMobilePrimary: false,
       },

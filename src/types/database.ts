@@ -63,6 +63,43 @@ export type MeetingEventType =
   | "REOPENED"
   | "CANCELLED";
 
+export type HRDocumentCategory =
+  | "CONTRACT"
+  | "CERTIFICATE"
+  | "TRAINING_RECORD"
+  | "APPRAISAL"
+  | "ONBOARDING"
+  | "EXIT_CLEARANCE"
+  | "OTHER";
+
+export type HRDocumentStatus = "ACTIVE" | "ARCHIVED" | "REPLACED";
+
+export type OnboardingStatus =
+  | "NOT_STARTED"
+  | "IN_PROGRESS"
+  | "PENDING_REVIEW"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export type ExitStatus =
+  | "INITIATED"
+  | "IN_PROGRESS"
+  | "PENDING_CLEARANCE"
+  | "PENDING_REVIEW"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export type ClearanceDepartment = "DEPARTMENT" | "FINANCE" | "ADMINISTRATION";
+
+export type LifecycleTransitionType =
+  | "ONBOARDING_INITIATED"
+  | "ROLE_ASSIGNED"
+  | "ACCOUNT_ACTIVATED"
+  | "EXIT_INITIATED"
+  | "ACCOUNT_DEACTIVATED"
+  | "ACCOUNT_SUSPENDED"
+  | "STATUS_CHANGED";
+
 export interface Database {
   public: {
     Tables: {
@@ -2323,6 +2360,12 @@ export interface Database {
       meeting_action_priority: MeetingActionPriority;
       meeting_action_status: MeetingActionStatus;
       meeting_event_type: MeetingEventType;
+      hr_document_category: HRDocumentCategory;
+      hr_document_status: HRDocumentStatus;
+      onboarding_status: OnboardingStatus;
+      exit_status: ExitStatus;
+      clearance_department: ClearanceDepartment;
+      lifecycle_transition_type: LifecycleTransitionType;
     };
   };
 }
