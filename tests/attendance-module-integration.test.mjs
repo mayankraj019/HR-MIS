@@ -139,6 +139,7 @@ test("0. Isolated PostgreSQL Engine Bootstrap & All 10 Migrations Execution", as
 
   // Grant schema usage and search_path
   await db.exec(`
+    SET TIME ZONE 'UTC';
     ALTER ROLE authenticated SET search_path = public, auth;
     ALTER ROLE anon SET search_path = public, auth;
     ALTER ROLE service_role SET search_path = public, auth;
