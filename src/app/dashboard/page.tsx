@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AppShell } from "@/components/layout/AppShell";
@@ -9,6 +9,8 @@ import { ROLES } from "@/types/roles";
 import { Card, CardHeader, CardContent, CardFooter } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { ReportService } from "@/lib/services/reportService";
+import { ExecutiveDashboardMetrics } from "@/types/reports";
 import {
   MapPin,
   Footprints,
@@ -19,15 +21,32 @@ import {
   CheckCircle2,
   UserCheck,
   Layers,
+  FileSpreadsheet,
+  TrendingUp,
 } from "lucide-react";
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, employee, activeRole } = useAuth();
   const [activeTab, setActiveTab] = useState<"overview" | "system">("overview");
+  const [metrics, setMetrics] = useState<ExecutiveDashboardMetrics | null>(null);
 
   const currentRole = activeRole || "EMPLOYEE";
   const roleDef = ROLES[currentRole];
+
+  useEffect(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+      .toISOString()
+      .slice(0, 10);
+
+    ReportService.getDashboardSummaryMetrics({
+      startDate: startOfMonth,
+      endDate: today,
+    })
+      .then((res) => setMetrics(res))
+      .catch((err) => console.warn("Dashboard metrics load error:", err));
+  }, []);
 
   return (
     <ProtectedRoute>
@@ -89,6 +108,71 @@ export default function DashboardPage() {
 
           {activeTab === "overview" && (
             <div className="space-y-6">
+              {/* Executive & Operational Metrics Strip */}
+              {metrics && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-bold text-[#122F53] flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-emerald-600" />
+                      Executive KPI Summary &bull; MTD
+                    </h2>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => router.push("/reports")}
+                      className="text-xs gap-1 text-[#122F53] border-[#CBD5E1]"
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                      View Full Reports & Exports &rarr;
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <Card className="border-[#CBD5E1] bg-white">
+                      <CardContent className="p-3 text-center">
+                        <span className="text-[11px] font-medium text-[#64748B] block">Staff in Scope</span>
+                        <span className="text-lg font-bold text-[#122F53]">{metrics.activeStaffCount}</span>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-[#CBD5E1] bg-white">
+                      <CardContent className="p-3 text-center">
+                        <span className="text-[11px] font-medium text-[#64748B] block">Attendance Rate</span>
+                        <span className="text-lg font-bold text-[#059669]">{metrics.attendanceRatePercent}%</span>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-[#CBD5E1] bg-white">
+                      <CardContent className="p-3 text-center">
+                        <span className="text-[11px] font-medium text-[#64748B] block">DAR Hours</span>
+                        <span className="text-lg font-bold text-[#1D4ED8]">{metrics.totalDarHours}</span>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-[#CBD5E1] bg-white">
+                      <CardContent className="p-3 text-center">
+                        <span className="text-[11px] font-medium text-[#64748B] block">Field Visits</span>
+                        <span className="text-lg font-bold text-[#0891B2]">{metrics.totalFieldVisits}</span>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-[#CBD5E1] bg-white">
+                      <CardContent className="p-3 text-center">
+                        <span className="text-[11px] font-medium text-[#64748B] block">Pending Leaves</span>
+                        <span className="text-lg font-bold text-[#D97706]">{metrics.pendingLeavesCount}</span>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-[#CBD5E1] bg-white">
+                      <CardContent className="p-3 text-center">
+                        <span className="text-[11px] font-medium text-[#64748B] block">Compliance</span>
+                        <span className="text-lg font-bold text-[#4F46E5]">{metrics.activeComplianceRatePercent}%</span>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+              )}
+
               {/* Quick Action Tiles */}
               <div>
                 <h2 className="text-sm font-bold text-[#122F53] mb-3">Primary Operational Modules</h2>

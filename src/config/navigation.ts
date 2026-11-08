@@ -308,6 +308,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
           "PROGRAMME_MANAGER",
           "DISTRICT_MANAGER",
           "BLOCK_MANAGER",
+          "EMPLOYEE",
         ],
         isMobilePrimary: false,
       },
