@@ -43,6 +43,26 @@ export type DocumentType =
 export type EmploymentType = "REGULAR" | "CONTRACTUAL" | "CONSULTANT" | "INTERN" | "PROBATIONARY";
 export type Gender = "MALE" | "FEMALE" | "OTHER" | "PREFER_NOT_TO_SAY";
 
+export type MeetingType = "INTERNAL" | "EXTERNAL";
+export type MeetingMode = "IN_PERSON" | "VIRTUAL" | "HYBRID";
+export type MeetingStatus = "DRAFT" | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+export type MeetingParticipantType = "INTERNAL" | "EXTERNAL";
+export type MeetingAttendanceStatus = "INVITED" | "ATTENDED" | "ABSENT" | "EXCUSED";
+export type MeetingActionPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+export type MeetingActionStatus = "OPEN" | "IN_PROGRESS" | "BLOCKED" | "COMPLETED" | "CANCELLED";
+export type MeetingEventType =
+  | "CREATED"
+  | "UPDATED"
+  | "STATUS_CHANGED"
+  | "PARTICIPANT_ADDED"
+  | "PARTICIPANT_REMOVED"
+  | "ACTION_CREATED"
+  | "ACTION_REASSIGNED"
+  | "ACTION_STATUS_CHANGED"
+  | "CLOSED"
+  | "REOPENED"
+  | "CANCELLED";
+
 export interface Database {
   public: {
     Tables: {
@@ -2013,6 +2033,238 @@ export interface Database {
           created_at?: string;
         };
       };
+      meetings: {
+        Row: {
+          id: string;
+          meeting_type: MeetingType;
+          title: string;
+          scheduled_at: string;
+          duration_minutes: number | null;
+          meeting_mode: MeetingMode;
+          location: string | null;
+          purpose: string | null;
+          agenda: string | null;
+          discussion_notes: string | null;
+          outcomes: string | null;
+          decisions: string | null;
+          status: MeetingStatus;
+          project_id: string;
+          district_id: string;
+          block_id: string | null;
+          community_institution_id: string | null;
+          created_by_id: string;
+          created_at: string;
+          updated_at: string;
+          closed_at: string | null;
+          closed_by_id: string | null;
+          closure_notes: string | null;
+          reopened_at: string | null;
+          reopened_by_id: string | null;
+          reopening_notes: string | null;
+          client_mutation_id: string | null;
+        };
+        Insert: {
+          id?: string;
+          meeting_type: MeetingType;
+          title: string;
+          scheduled_at: string;
+          duration_minutes?: number | null;
+          meeting_mode?: MeetingMode;
+          location?: string | null;
+          purpose?: string | null;
+          agenda?: string | null;
+          discussion_notes?: string | null;
+          outcomes?: string | null;
+          decisions?: string | null;
+          status?: MeetingStatus;
+          project_id: string;
+          district_id: string;
+          block_id?: string | null;
+          community_institution_id?: string | null;
+          created_by_id?: string;
+          created_at?: string;
+          updated_at?: string;
+          closed_at?: string | null;
+          closed_by_id?: string | null;
+          closure_notes?: string | null;
+          reopened_at?: string | null;
+          reopened_by_id?: string | null;
+          reopening_notes?: string | null;
+          client_mutation_id?: string | null;
+        };
+        Update: {
+          id?: string;
+          meeting_type?: MeetingType;
+          title?: string;
+          scheduled_at?: string;
+          duration_minutes?: number | null;
+          meeting_mode?: MeetingMode;
+          location?: string | null;
+          purpose?: string | null;
+          agenda?: string | null;
+          discussion_notes?: string | null;
+          outcomes?: string | null;
+          decisions?: string | null;
+          status?: MeetingStatus;
+          project_id?: string;
+          district_id?: string;
+          block_id?: string | null;
+          community_institution_id?: string | null;
+          created_by_id?: string;
+          created_at?: string;
+          updated_at?: string;
+          closed_at?: string | null;
+          closed_by_id?: string | null;
+          closure_notes?: string | null;
+          reopened_at?: string | null;
+          reopened_by_id?: string | null;
+          reopening_notes?: string | null;
+          client_mutation_id?: string | null;
+        };
+      };
+      meeting_participants: {
+        Row: {
+          id: string;
+          meeting_id: string;
+          participant_type: MeetingParticipantType;
+          employee_id: string | null;
+          external_name: string | null;
+          external_organization: string | null;
+          external_designation: string | null;
+          external_contact_phone: string | null;
+          external_email: string | null;
+          attendance_status: MeetingAttendanceStatus;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          meeting_id: string;
+          participant_type: MeetingParticipantType;
+          employee_id?: string | null;
+          external_name?: string | null;
+          external_organization?: string | null;
+          external_designation?: string | null;
+          external_contact_phone?: string | null;
+          external_email?: string | null;
+          attendance_status?: MeetingAttendanceStatus;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          meeting_id?: string;
+          participant_type?: MeetingParticipantType;
+          employee_id?: string | null;
+          external_name?: string | null;
+          external_organization?: string | null;
+          external_designation?: string | null;
+          external_contact_phone?: string | null;
+          external_email?: string | null;
+          attendance_status?: MeetingAttendanceStatus;
+          created_at?: string;
+        };
+      };
+      meeting_action_items: {
+        Row: {
+          id: string;
+          meeting_id: string;
+          action_description: string;
+          assigned_employee_id: string;
+          assigned_by_id: string;
+          due_date: string;
+          priority: MeetingActionPriority;
+          status: MeetingActionStatus;
+          progress_notes: string | null;
+          created_at: string;
+          updated_at: string;
+          completed_at: string | null;
+          completed_by_id: string | null;
+          completion_notes: string | null;
+          client_mutation_id: string | null;
+        };
+        Insert: {
+          id?: string;
+          meeting_id: string;
+          action_description: string;
+          assigned_employee_id: string;
+          assigned_by_id?: string;
+          due_date: string;
+          priority?: MeetingActionPriority;
+          status?: MeetingActionStatus;
+          progress_notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          completed_at?: string | null;
+          completed_by_id?: string | null;
+          completion_notes?: string | null;
+          client_mutation_id?: string | null;
+        };
+        Update: {
+          id?: string;
+          meeting_id?: string;
+          action_description?: string;
+          assigned_employee_id?: string;
+          assigned_by_id?: string;
+          due_date?: string;
+          priority?: MeetingActionPriority;
+          status?: MeetingActionStatus;
+          progress_notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          completed_at?: string | null;
+          completed_by_id?: string | null;
+          completion_notes?: string | null;
+          client_mutation_id?: string | null;
+        };
+      };
+      meeting_history: {
+        Row: {
+          id: string;
+          meeting_id: string;
+          action_item_id: string | null;
+          event_type: MeetingEventType;
+          actor_id: string | null;
+          details: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          meeting_id: string;
+          action_item_id?: string | null;
+          event_type: MeetingEventType;
+          actor_id?: string | null;
+          details?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          meeting_id?: string;
+          action_item_id?: string | null;
+          event_type?: MeetingEventType;
+          actor_id?: string | null;
+          details?: Json;
+          created_at?: string;
+        };
+      };
+      meeting_daily_activities: {
+        Row: {
+          id: string;
+          meeting_id: string;
+          daily_activity_id: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          meeting_id: string;
+          daily_activity_id: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          meeting_id?: string;
+          daily_activity_id?: string;
+          created_at?: string;
+        };
+      };
     };
     Views: {
       [_ in never]: never;
@@ -2063,6 +2315,14 @@ export interface Database {
       document_type: DocumentType;
       employment_type: EmploymentType;
       gender: Gender;
+      meeting_type: MeetingType;
+      meeting_mode: MeetingMode;
+      meeting_status: MeetingStatus;
+      meeting_participant_type: MeetingParticipantType;
+      meeting_attendance_status: MeetingAttendanceStatus;
+      meeting_action_priority: MeetingActionPriority;
+      meeting_action_status: MeetingActionStatus;
+      meeting_event_type: MeetingEventType;
     };
   };
 }

@@ -86,6 +86,22 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         ],
         isMobilePrimary: false,
       },
+      {
+        id: "meetings",
+        title: "Meetings & Actions",
+        href: "/meetings",
+        iconName: "CalendarClock",
+        allowedRoles: [
+          "EMPLOYEE",
+          "BLOCK_MANAGER",
+          "DISTRICT_MANAGER",
+          "PROGRAMME_MANAGER",
+          "STATE_MANAGER",
+          "MIS_MANAGER",
+          "SUPER_ADMIN",
+        ],
+        isMobilePrimary: false,
+      },
     ],
   },
   {
