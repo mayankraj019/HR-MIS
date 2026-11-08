@@ -146,6 +146,7 @@ test("0. Isolated PostgreSQL Engine Bootstrap & Migration Sequence Execution", a
     "20261108000002_phase12_meetings_and_action_tracking.sql",
     "20261108000003_phase12_1_security_hardening.sql",
     "20261109000001_phase13_hr_documents_lifecycle_and_exit.sql",
+    "20261109000002_phase14_compliance_and_notifications.sql",
   ];
 
   for (const file of migrationFiles) {

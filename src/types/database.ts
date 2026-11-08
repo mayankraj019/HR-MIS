@@ -100,6 +100,56 @@ export type LifecycleTransitionType =
   | "ACCOUNT_SUSPENDED"
   | "STATUS_CHANGED";
 
+export type ComplianceSubmissionType =
+  | "ATTENDANCE"
+  | "DAILY_ACTIVITY"
+  | "WORK_PLAN"
+  | "TOUR_REPORT"
+  | "OTHER";
+
+export type ComplianceRuleFrequency = "DAILY" | "WEEKLY" | "MONTHLY" | "EVENT_DRIVEN";
+
+export type ComplianceRuleStatus = "DRAFT" | "APPROVED" | "ACTIVE" | "RETIRED";
+
+export type ComplianceClassification =
+  | "COMPLIANT"
+  | "MISSING"
+  | "INCOMPLETE"
+  | "OVERDUE"
+  | "EXEMPT"
+  | "NOT_APPLICABLE"
+  | "PENDING_EVALUATION";
+
+export type ComplianceExemptionType =
+  | "APPROVED_LEAVE"
+  | "OFFICIAL_TOUR"
+  | "MEDICAL_EMERGENCY"
+  | "ADMINISTRATIVE_EXEMPTION"
+  | "OTHER";
+
+export type ComplianceExemptionStatus = "ACTIVE" | "REVOKED";
+
+export type NotificationType =
+  | "SUBMISSION_OVERDUE"
+  | "SUBMISSION_INCOMPLETE"
+  | "COMPLIANCE_EXCEPTION"
+  | "SUBMISSION_RESOLVED"
+  | "COMPLIANCE_DIGEST"
+  | "SYSTEM_ALERT";
+
+export type NotificationSeverity = "INFO" | "WARNING" | "CRITICAL";
+
+export type DeliveryChannel = "IN_APP" | "EMAIL" | "SMS";
+
+export type DeliveryStatus =
+  | "PENDING"
+  | "PROCESSING"
+  | "ACCEPTED"
+  | "DELIVERED"
+  | "FAILED"
+  | "RETRY_SCHEDULED"
+  | "EXHAUSTED";
+
 export interface Database {
   public: {
     Tables: {
@@ -2366,6 +2416,16 @@ export interface Database {
       exit_status: ExitStatus;
       clearance_department: ClearanceDepartment;
       lifecycle_transition_type: LifecycleTransitionType;
+      compliance_submission_type: ComplianceSubmissionType;
+      compliance_rule_frequency: ComplianceRuleFrequency;
+      compliance_rule_status: ComplianceRuleStatus;
+      compliance_classification: ComplianceClassification;
+      compliance_exemption_type: ComplianceExemptionType;
+      compliance_exemption_status: ComplianceExemptionStatus;
+      notification_type: NotificationType;
+      notification_severity: NotificationSeverity;
+      delivery_channel: DeliveryChannel;
+      delivery_status: DeliveryStatus;
     };
   };
 }

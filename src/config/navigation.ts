@@ -163,6 +163,22 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         ],
         isMobilePrimary: false,
       },
+      {
+        id: "notifications",
+        title: "Notifications & Alerts",
+        href: "/notifications",
+        iconName: "Bell",
+        allowedRoles: [
+          "SUPER_ADMIN",
+          "STATE_MANAGER",
+          "PROGRAMME_MANAGER",
+          "DISTRICT_MANAGER",
+          "BLOCK_MANAGER",
+          "MIS_MANAGER",
+          "EMPLOYEE",
+        ],
+        isMobilePrimary: false,
+      },
     ],
   },
   {
@@ -262,6 +278,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
       "STATE_MANAGER",
       "DISTRICT_MANAGER",
       "PROGRAMME_MANAGER",
+      "BLOCK_MANAGER",
     ],
     items: [
       {
@@ -274,6 +291,8 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
           "MIS_MANAGER",
           "STATE_MANAGER",
           "DISTRICT_MANAGER",
+          "PROGRAMME_MANAGER",
+          "BLOCK_MANAGER",
         ],
         isMobilePrimary: false,
       },

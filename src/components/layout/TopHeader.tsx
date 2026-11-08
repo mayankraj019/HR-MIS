@@ -2,9 +2,11 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { UserRole, ROLES } from "@/types/roles";
 import { SyncStatus } from "@/types/ui";
 import { useAuth } from "@/context/AuthContext";
+import { NotificationService } from "@/lib/services/notificationService";
 import { Bell, ChevronDown, LogOut, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +49,20 @@ export function TopHeader({
   const { user, employee, signOut } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const profileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    NotificationService.getUnreadCount()
+      .then((c) => {
+        if (isMounted) setUnreadCount(c);
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const roleDef = ROLES[currentRole] || ROLES.EMPLOYEE;
   const initials = getInitials(employee?.full_name, user?.email);
@@ -123,14 +138,20 @@ export function TopHeader({
       {/* Right Controls: Notification + Dynamic Profile Section */}
       <div className="flex items-center gap-2 sm:gap-3">
         {/* Notification Bell */}
-        <button
-          type="button"
+        <Link
+          href="/notifications"
           aria-label="View notifications"
           className="p-2 text-[#64748B] hover:text-[#122F53] hover:bg-[#EAF1F8] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#122F53] relative transition-colors"
         >
           <Bell className="w-4 h-4" />
-          <span className="w-2 h-2 bg-[#122F53] rounded-full absolute top-2 right-2 border-2 border-white" />
-        </button>
+          {unreadCount > 0 ? (
+            <span className="min-w-4 h-4 px-1 bg-rose-600 text-white text-[10px] font-bold rounded-full absolute -top-0.5 -right-0.5 flex items-center justify-center border-2 border-white">
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          ) : (
+            <span className="w-2 h-2 bg-[#122F53] rounded-full absolute top-2 right-2 border-2 border-white" />
+          )}
+        </Link>
 
         {/* Dynamic User Profile Trigger */}
         <div className="relative pl-3 border-l border-[#E2E8F0]" ref={profileRef}>
