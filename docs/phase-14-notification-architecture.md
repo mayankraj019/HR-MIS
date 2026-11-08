@@ -179,3 +179,27 @@ Retries follow a bounded exponential backoff schedule:
 
 The trigger `fn_notification_delivery_attempt_guard` strictly prevents `attempt_number > 5`, protecting backend resources against infinite loops and retry floods.
 
+---
+
+### 6. Phase 14.1 Delivery Attempt Integrity & State Machine (SEC-14-01)
+
+Migration 23 (`20261109000003_phase14_1_security_hardening.sql`) instituted database-level integrity and state machine controls on `public.notification_delivery_attempts`:
+
+#### 6.1 Database Check Constraint
+- `chk_attempt_number`: Explicitly restricts `attempt_number` to `1 <= attempt_number <= 5`.
+
+#### 6.2 State Machine Trigger (`fn_notification_delivery_attempt_guard`)
+1. **Terminal Delivered Lock:** Once an attempt is marked `DELIVERED`, status cannot be downgraded to `FAILED`, `PENDING`, or `RETRY_SCHEDULED`.
+2. **Exhausted State Enforcement:** When attempt number reaches 5 and status is `FAILED` or `RETRY_SCHEDULED`, the record automatically transitions to terminal `EXHAUSTED` and `next_retry_at` is set to `NULL`.
+3. **Resumption Lock:** Records in `EXHAUSTED` state cannot resume retry cycles without administrative intervention.
+4. **Duplicate Prevention:** If a channel has already been confirmed `DELIVERED` for a given notification, duplicate delivery attempts are rejected.
+5. **Credential & Token Redaction:** Any sensitive tokens (`Bearer ...`) or passwords captured in `error_message` are automatically sanitized and replaced with `[REDACTED_TOKEN]` and `[REDACTED]`.
+6. **Role-Based Scoping:**
+   - Ordinary employees are blocked from recording or modifying delivery attempts (`42501`).
+   - District Managers can only record delivery attempts for employees within their geographic district.
+   - Physical deletion is restricted exclusively to `SUPER_ADMIN`.
+
+#### 6.3 Audit Trail Attribution
+- Trigger `trg_audit_notification_delivery_attempts` automatically logs all `INSERT`, `UPDATE`, and `DELETE` actions on `notification_delivery_attempts` into `public.system_activity_logs`.
+
+

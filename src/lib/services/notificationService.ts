@@ -21,7 +21,7 @@ import {
 import { ExternalNotificationClient } from "./externalNotificationClient";
 import { ValidationError, DatabaseError, NotFoundError } from "@/lib/errors";
 
-const MAX_DELIVERY_ATTEMPTS = 3;
+const MAX_DELIVERY_ATTEMPTS = 5;
 
 export class NotificationService {
   /**

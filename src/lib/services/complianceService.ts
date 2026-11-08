@@ -213,6 +213,62 @@ export class ComplianceService {
     }
   }
 
+  /**
+   * Creates a new draft version of an existing compliance rule (SEC-14-03).
+   */
+  static async createRuleVersion(
+    parentRuleId: string,
+    updates?: Partial<CreateComplianceRulePayload>
+  ): Promise<ComplianceRuleRecord> {
+    try {
+      if (!parentRuleId) throw new ValidationError("Parent Rule ID is required.");
+
+      const { data: currentRule, error: fetchErr } = await (supabase as any)
+        .from("compliance_rules")
+        .select("*")
+        .eq("id", parentRuleId)
+        .single();
+
+      if (fetchErr || !currentRule) {
+        throw new NotFoundError("Parent compliance rule not found.");
+      }
+
+      const nextVersion = (currentRule.version || 1) + 1;
+
+      const { data, error } = await (supabase as any)
+        .from("compliance_rules")
+        .insert({
+          rule_code: currentRule.rule_code,
+          title: updates?.title || currentRule.title,
+          description: updates?.description !== undefined ? updates.description : currentRule.description,
+          submission_type: updates?.submission_type || currentRule.submission_type,
+          frequency: updates?.frequency || currentRule.frequency,
+          target_role: updates?.target_role !== undefined ? updates.target_role : currentRule.target_role,
+          target_project_id: updates?.target_project_id !== undefined ? updates.target_project_id : currentRule.target_project_id,
+          target_district_id: updates?.target_district_id !== undefined ? updates.target_district_id : currentRule.target_district_id,
+          target_block_id: updates?.target_block_id !== undefined ? updates.target_block_id : currentRule.target_block_id,
+          deadline_time: updates?.deadline_time || currentRule.deadline_time,
+          deadline_days_after_period: updates?.deadline_days_after_period !== undefined ? updates.deadline_days_after_period : currentRule.deadline_days_after_period,
+          grace_period_hours: updates?.grace_period_hours !== undefined ? updates.grace_period_hours : currentRule.grace_period_hours,
+          effective_from: updates?.effective_from || new Date().toISOString().split("T")[0],
+          effective_to: updates?.effective_to || null,
+          status: "DRAFT",
+          version: nextVersion,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        throw new DatabaseError(error.message);
+      }
+
+      return data as ComplianceRuleRecord;
+    } catch (err: any) {
+      if (err instanceof ValidationError || err instanceof NotFoundError) throw err;
+      throw new DatabaseError(err.message || "Failed to create rule version.");
+    }
+  }
+
   // --------------------------------------------------------------------------
   // 2. COMPLIANCE EXEMPTIONS
   // --------------------------------------------------------------------------
@@ -367,6 +423,38 @@ export class ComplianceService {
     currentTime: Date = new Date()
   ): Promise<ComplianceEvaluationRecord> {
     try {
+      // 0. SEC-14-07: Attempt trusted server-side evaluation via database function
+      try {
+        const { data: rpcEval, error: rpcErr } = await (supabase as any)
+          .rpc("fn_evaluate_compliance", {
+            p_rule_id: ruleId,
+            p_employee_id: employeeId,
+            p_period_start: periodStart,
+            p_period_end: periodEnd,
+          });
+
+        if (!rpcErr && rpcEval) {
+          if (rpcEval.classification === "OVERDUE" || rpcEval.classification === "INCOMPLETE") {
+            const idempotencyKey = `notif:compliance:${ruleId}:${employeeId}:${periodStart}:${rpcEval.classification}`;
+            await NotificationService.createNotification({
+              recipient_id: employeeId,
+              notification_type: rpcEval.classification === "OVERDUE" ? "SUBMISSION_OVERDUE" : "SUBMISSION_INCOMPLETE",
+              title: `Compliance Alert: Submission is ${rpcEval.classification}`,
+              message: rpcEval.explanation_reason,
+              severity: rpcEval.classification === "OVERDUE" ? "CRITICAL" : "WARNING",
+              reporting_period_start: periodStart,
+              reporting_period_end: periodEnd,
+              compliance_evaluation_id: rpcEval.id,
+              action_url: `/compliance`,
+              idempotency_key: idempotencyKey,
+            });
+          }
+          return rpcEval as ComplianceEvaluationRecord;
+        }
+      } catch {
+        // Fallback to client-assisted evaluation if RPC not available (e.g. mocked test environments)
+      }
+
       // 1. Fetch rule
       const { data: rule, error: ruleErr } = await (supabase as any)
         .from("compliance_rules")
@@ -525,34 +613,57 @@ export class ComplianceService {
 
         case "TOUR_REPORT": {
           sourceTable = "tour_reports";
-          // Check completed tour plans in period
-          const { data: tp } = await (supabase as any)
+          // SEC-14-06: Query all approved tour plans ending within the reporting period
+          const { data: tourPlans, error: tpErr } = await (supabase as any)
             .from("tour_plans")
             .select("id, approval_status, start_date, end_date")
             .eq("employee_id", employeeId)
             .eq("approval_status", "APPROVED")
+            .gte("end_date", periodStart)
             .lte("end_date", periodEnd)
-            .maybeSingle();
+            .order("end_date", { ascending: true });
 
-          if (!tp) {
+          if (tpErr) {
+            throw new DatabaseError(tpErr.message);
+          }
+
+          const tps = tourPlans || [];
+          if (tps.length === 0) {
             classification = "NOT_APPLICABLE";
             explanation = "No approved tour plan completed in this period.";
           } else {
-            const { data: tr } = await (supabase as any)
-              .from("tour_reports")
-              .select("id, approval_status, actual_start_date, actual_end_date")
-              .eq("tour_plan_id", tp.id)
-              .maybeSingle();
+            let allReported = true;
+            let missingTourEnd = "";
+            let lastReport: any = null;
 
-            if (tr) {
-              sourceRecord = tr;
+            for (const tp of tps) {
+              const { data: trs } = await (supabase as any)
+                .from("tour_reports")
+                .select("id, approval_status, actual_start_date, actual_end_date")
+                .eq("tour_plan_id", tp.id)
+                .order("created_at", { ascending: false })
+                .limit(1);
+
+              const tr = trs && trs.length > 0 ? trs[0] : null;
+              if (tr) {
+                lastReport = tr;
+              } else {
+                allReported = false;
+                if (!missingTourEnd) {
+                  missingTourEnd = tp.end_date;
+                }
+              }
+            }
+
+            if (allReported) {
+              sourceRecord = lastReport;
               classification = "COMPLIANT";
-              explanation = `Tour report filed for tour plan ${tp.id}.`;
+              explanation = `Tour report(s) filed for all ${tps.length} approved tour(s) in period.`;
             } else {
               classification = currentTime > graceUntil ? "OVERDUE" : "PENDING_EVALUATION";
               explanation = currentTime > graceUntil
-                ? `Mandatory tour report overdue for tour ending ${tp.end_date}.`
-                : `Tour report pending submission.`;
+                ? `Mandatory tour report overdue for tour ending ${missingTourEnd}.`
+                : `Tour report pending submission for tour ending ${missingTourEnd}.`;
             }
           }
           break;
@@ -620,6 +731,13 @@ export class ComplianceService {
     sourceRecordTable?: string;
     exemptionId?: string;
   }): Promise<ComplianceEvaluationRecord> {
+    // SEC-14-07: Anti-forgery check: Cannot mark COMPLIANT without authoritative source record or exemption
+    if (params.classification === "COMPLIANT" && !params.sourceRecordId && !params.exemptionId) {
+      throw new ValidationError(
+        "Security Invariant Violation: Compliance evaluation cannot be marked COMPLIANT without authoritative source record or exemption."
+      );
+    }
+
     const payload = {
       rule_id: params.ruleId,
       employee_id: params.employeeId,

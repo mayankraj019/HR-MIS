@@ -204,3 +204,37 @@ When an employee submits a late report (e.g., attendance regularisation or late 
    ```
 3. The evaluation smoothly updates to `COMPLIANT`, preserving historical audit integrity without creating orphan records.
 
+---
+
+### 6. Phase 14.1 Security Hardening & Versioning Specifications
+
+Following the Phase 14 independent security audit, the compliance engine was hardened with the following database-level integrity controls in Migration 23 (`20261109000003_phase14_1_security_hardening.sql`):
+
+#### 6.1 Composite Versioning & Single Active Version Invariant (SEC-14-03)
+- The single-column `UNIQUE (rule_code)` constraint was replaced with composite uniqueness: `UNIQUE (rule_code, version)`.
+- Multiple historical or draft versions of a rule can coexist under the same `rule_code`.
+- Partial unique index `uq_compliance_rules_active_version` enforces that at most **one** version of any `rule_code` can be `ACTIVE` simultaneously.
+- When a new rule version is activated, the trigger `fn_protect_compliance_rules` automatically retires the previous active version.
+
+#### 6.2 Extended Active Rule Immutability (SEC-14-04)
+- Trigger `fn_protect_compliance_rules` prevents modifying any evaluation-affecting parameters on `APPROVED` or `ACTIVE` rules:
+  - Structural: `rule_code`, `submission_type`, `frequency`, `version`
+  - Deadlines: `deadline_time`, `grace_period_hours`, `deadline_days_after_period`
+  - Scoping: `target_role`, `target_project_id`, `target_district_id`, `target_block_id`
+- Reverting `ACTIVE` or `APPROVED` rules back to `DRAFT` is prohibited.
+- Directly reactivating `RETIRED` rules is prohibited; managers must create a new version.
+
+#### 6.3 Programme Manager Rule Scoping (SEC-14-05)
+- Programme Managers are strictly prohibited from creating universal rules (`target_project_id IS NULL`).
+- Programme Managers can only author or update rules targeting projects within their assigned scope (`target_project_id = ANY(get_auth_user_project_ids())`).
+
+#### 6.4 Multi-Tour Reporting Stability (SEC-14-06)
+- The evaluation logic for `TOUR_REPORT` aggregates all completed tours within the reporting period without single-row `.maybeSingle()` crashes.
+- If zero approved tours exist, the classification evaluates as `NOT_APPLICABLE`.
+- If multiple tours exist, compliance requires reports for all completed tours.
+
+#### 6.5 Authoritative Server Evaluation & Anti-Forgery (SEC-14-07)
+- Authoritative evaluation decisions are executed via trusted server-side RPC `public.fn_evaluate_compliance(p_rule_id, p_employee_id, p_period_start, p_period_end)`.
+- Anti-forgery trigger `fn_compliance_evaluation_guard` strictly rejects direct client inserts of `COMPLIANT` unless backed by an authoritative `source_record_id` or approved `exemption_id`.
+
+
