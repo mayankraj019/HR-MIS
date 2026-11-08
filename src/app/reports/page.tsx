@@ -170,6 +170,8 @@ export default function ReportsPage() {
     const auditContext = {
       category: activeCategory,
       filters: { startDate, endDate, status: statusFilter },
+      authorizedRole: activeRole || "EMPLOYEE",
+      requestorEmployeeId: employee?.id || "",
     };
 
     switch (activeCategory) {
@@ -289,7 +291,7 @@ export default function ReportsPage() {
   };
 
   // Print / PDF View handler
-  const handlePrintPdf = () => {
+  const handlePrintPdf = async () => {
     const meta = {
       title: `${activeCategory.replace("_", " ")} REPORT`,
       category: activeCategory,
@@ -297,6 +299,13 @@ export default function ReportsPage() {
       generatedBy: employee?.full_name || user?.email || "System User",
       role: activeRole || "EMPLOYEE",
       filterSummary: `Date Range: ${startDate} to ${endDate} ${statusFilter ? `• Status: ${statusFilter}` : ""}`,
+    };
+
+    const auditContext = {
+      category: activeCategory,
+      filters: { startDate, endDate, status: statusFilter },
+      authorizedRole: activeRole || "EMPLOYEE",
+      requestorEmployeeId: employee?.id || "",
     };
 
     switch (activeCategory) {
@@ -310,7 +319,7 @@ export default function ReportsPage() {
           { header: "Location", accessor: (i) => i.locationDescription },
           { header: "Deliverable", accessor: (i) => i.quantifiableOutput },
         ];
-        openPrintableView(activities, cols, meta);
+        await openPrintableView(activities, cols, meta, auditContext);
         break;
       }
       case "ATTENDANCE": {
@@ -323,7 +332,7 @@ export default function ReportsPage() {
           { header: "Geofence", accessor: (i) => (i.isWithinGeofence ? "Valid" : "Out of Area") },
           { header: "Regularised", accessor: (i) => (i.isRegularised ? "Yes" : "No") },
         ];
-        openPrintableView(attendances, cols, meta);
+        await openPrintableView(attendances, cols, meta, auditContext);
         break;
       }
       case "WORKING_DAYS": {
@@ -337,7 +346,7 @@ export default function ReportsPage() {
           { header: "Unexcused", accessor: (i) => i.unexcusedAbsenceDays },
           { header: "Rate", accessor: (i) => `${i.attendanceRatePercent}%` },
         ];
-        openPrintableView(workingDays, cols, meta);
+        await openPrintableView(workingDays, cols, meta, auditContext);
         break;
       }
       case "LEAVE": {
@@ -351,7 +360,7 @@ export default function ReportsPage() {
           { header: "Pending", accessor: (i) => i.pendingDays },
           { header: "Closing", accessor: (i) => i.closingBalance },
         ];
-        openPrintableView(leaveBalances, cols, meta);
+        await openPrintableView(leaveBalances, cols, meta, auditContext);
         break;
       }
       case "TOURS": {
@@ -364,7 +373,7 @@ export default function ReportsPage() {
           { header: "Status", accessor: (i) => i.planStatus },
           { header: "Expenses", accessor: (i) => i.totalExpensesClaimed ?? "—" },
         ];
-        openPrintableView(tours, cols, meta);
+        await openPrintableView(tours, cols, meta, auditContext);
         break;
       }
       case "TRAINING": {
@@ -377,7 +386,7 @@ export default function ReportsPage() {
           { header: "Participation", accessor: (i) => i.participationStatus || "Pending" },
           { header: "Grade", accessor: (i) => i.completionGrade || "—" },
         ];
-        openPrintableView(trainings, cols, meta);
+        await openPrintableView(trainings, cols, meta, auditContext);
         break;
       }
       case "PERFORMANCE": {
@@ -390,7 +399,7 @@ export default function ReportsPage() {
           { header: "Self Rating", accessor: (i) => i.employeeSelfAssessment || "Pending" },
           { header: "Review Status", accessor: (i) => i.reviewStatus || "DRAFT" },
         ];
-        openPrintableView(performances, cols, meta);
+        await openPrintableView(performances, cols, meta, auditContext);
         break;
       }
     }

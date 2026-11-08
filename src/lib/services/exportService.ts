@@ -50,6 +50,21 @@ export function sanitizeForSpreadsheet(val: unknown): string {
 }
 
 /**
+ * Sanitizes any raw value into HTML entity encoded text to prevent Stored / DOM XSS (CWE-79).
+ */
+export function escapeHtml(val: unknown): string {
+  if (val === null || val === undefined) {
+    return "";
+  }
+  return String(val)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+/**
  * Formats a single value into an RFC 4180 compliant CSV cell.
  */
 export function formatCsvCell(rawVal: unknown): string {
@@ -107,6 +122,8 @@ export async function exportToCsv<T>(
   auditContext?: {
     category: string;
     filters: Record<string, unknown>;
+    authorizedRole?: string;
+    requestorEmployeeId?: string;
   }
 ): Promise<void> {
   const csvContent = generateCsvContent(data, columns);
@@ -117,8 +134,8 @@ export async function exportToCsv<T>(
       category: auditContext.category as any,
       format: "CSV",
       filters: auditContext.filters as any,
-      authorizedRole: "EMPLOYEE",
-      requestorEmployeeId: "",
+      authorizedRole: (auditContext.authorizedRole || "EMPLOYEE") as any,
+      requestorEmployeeId: auditContext.requestorEmployeeId || "",
     }, data.length);
   }
 }
@@ -134,16 +151,39 @@ export interface PdfReportMetadata {
 
 /**
  * Generates a clean, print-ready document view for A4 PDF rendering
- * adhering strictly to the BAIF design system with zero raw database IDs exposed.
+ * adhering strictly to the BAIF design system with zero raw database IDs exposed
+ * and strict HTML entity encoding against Stored XSS (SEC-15-01).
+ * Automatically logs export events to system_activity_logs (SEC-15-03).
  */
-export function openPrintableView<T>(
+export async function openPrintableView<T>(
   data: T[],
   columns: ExportColumnDef<T>[],
-  metadata: PdfReportMetadata
-): void {
+  metadata: PdfReportMetadata,
+  auditContext?: {
+    category?: string;
+    filters?: Record<string, unknown>;
+    authorizedRole?: string;
+    requestorEmployeeId?: string;
+  }
+): Promise<void> {
   if (typeof window === "undefined") {
     return;
   }
+
+  // Record audit log for printable PDF report generation (SEC-15-03)
+  const auditFilters: any = {
+    dateRange: metadata.dateRange,
+    filterSummary: metadata.filterSummary,
+    ...(auditContext?.filters || {}),
+  };
+
+  await logExportAudit({
+    category: (auditContext?.category || metadata.category) as any,
+    format: "PDF",
+    filters: auditFilters,
+    authorizedRole: (auditContext?.authorizedRole || metadata.role || "EMPLOYEE") as any,
+    requestorEmployeeId: auditContext?.requestorEmployeeId || "",
+  }, data.length);
 
   const printWindow = window.open("", "_blank");
   if (!printWindow) {
@@ -151,23 +191,40 @@ export function openPrintableView<T>(
     return;
   }
 
-  const tableHeaders = columns.map((col) => `<th style="padding: 8px 12px; text-align: left; border-bottom: 2px solid #047857; font-size: 11px; text-transform: uppercase; color: #064e3b; background-color: #ecfdf5;">${col.header}</th>`).join("");
+  const tableHeaders = columns
+    .map(
+      (col) =>
+        `<th style="padding: 8px 12px; text-align: left; border-bottom: 2px solid #047857; font-size: 11px; text-transform: uppercase; color: #064e3b; background-color: #ecfdf5;">${escapeHtml(
+          col.header
+        )}</th>`
+    )
+    .join("");
 
-  const tableRows = data.map((item, index) => {
-    const bg = index % 2 === 0 ? "#ffffff" : "#f9fafb";
-    const cells = columns.map((col) => {
-      const raw = col.accessor(item);
-      const val = raw === null || raw === undefined ? "—" : String(raw);
-      return `<td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb; font-size: 12px; color: #1f2937;">${val}</td>`;
-    }).join("");
-    return `<tr style="background-color: ${bg};">${cells}</tr>`;
-  }).join("");
+  const tableRows = data
+    .map((item, index) => {
+      const bg = index % 2 === 0 ? "#ffffff" : "#f9fafb";
+      const cells = columns
+        .map((col) => {
+          const raw = col.accessor(item);
+          const val = raw === null || raw === undefined ? "—" : escapeHtml(raw);
+          return `<td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb; font-size: 12px; color: #1f2937;">${val}</td>`;
+        })
+        .join("");
+      return `<tr style="background-color: ${bg};">${cells}</tr>`;
+    })
+    .join("");
+
+  const safeTitle = escapeHtml(metadata.title);
+  const safeDateRange = escapeHtml(metadata.dateRange);
+  const safeGeneratedBy = escapeHtml(metadata.generatedBy);
+  const safeRole = escapeHtml(metadata.role);
+  const safeFilterSummary = metadata.filterSummary ? escapeHtml(metadata.filterSummary) : "";
 
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>${metadata.title} - BAIF SSP 2.0</title>
+  <title>${safeTitle} - BAIF SSP 2.0</title>
   <style>
     @page {
       size: A4 landscape;
@@ -262,15 +319,15 @@ export function openPrintableView<T>(
   <div class="header">
     <div class="title-block">
       <h1>BAIF Development Research Foundation</h1>
-      <p>Swayamshree Project 2.0 (SSP 2.0) HR MIS &bull; <strong>${metadata.title}</strong></p>
+      <p>Swayamshree Project 2.0 (SSP 2.0) HR MIS &bull; <strong>${safeTitle}</strong></p>
     </div>
     <div class="meta-block">
-      <div><strong>Reporting Window:</strong> ${metadata.dateRange}</div>
-      <div><strong>Generated By:</strong> ${metadata.generatedBy} (${metadata.role})</div>
+      <div><strong>Reporting Window:</strong> ${safeDateRange}</div>
+      <div><strong>Generated By:</strong> ${safeGeneratedBy} (${safeRole})</div>
       <div><strong>Generated On:</strong> ${new Date().toLocaleString()}</div>
     </div>
   </div>
-  ${metadata.filterSummary ? `<div class="filter-summary"><strong>Filters:</strong> ${metadata.filterSummary} &bull; <strong>Total Records:</strong> ${data.length}</div>` : ""}
+  ${safeFilterSummary ? `<div class="filter-summary"><strong>Filters:</strong> ${safeFilterSummary} &bull; <strong>Total Records:</strong> ${data.length}</div>` : ""}
   <table>
     <thead>
       <tr>${tableHeaders}</tr>

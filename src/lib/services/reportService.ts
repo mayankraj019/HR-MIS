@@ -219,6 +219,10 @@ export class ReportService {
   /**
    * Computes calendar days, standard working days, present days, approved leave,
    * tours, and unexcused absence per employee.
+   * Remediates:
+   * - DAT-15-01: Multi-punch attendance date row inflation (uses distinct dates).
+   * - DAT-15-02: Unclipped leave request boundary clipping.
+   * - DAT-15-03: Pro-rata employment period calculation for mid-period joiners/exiters.
    */
   static async getWorkingDaysReport(
     filters: ReportFilterParams,
@@ -226,10 +230,10 @@ export class ReportService {
   ): Promise<PaginatedResult<WorkingDaysReportItem>> {
     const { page, pageSize, from, to } = this.getPaginationBounds(pagination);
 
-    // 1. Fetch active employees in scope
+    // 1. Fetch active employees in scope including joining and exit dates
     let empQuery = (supabase as any)
       .from("employees")
-      .select("id, employee_code, full_name, primary_role", { count: "exact" })
+      .select("id, employee_code, full_name, primary_role, joining_date, resignation_date", { count: "exact" })
       .eq("is_active", true);
 
     if (filters.employeeId) {
@@ -251,42 +255,31 @@ export class ReportService {
       return { items: [], totalCount: 0, page, pageSize, totalPages: 1 };
     }
 
-    // 2. Compute calendar days and count Sundays in window
     const start = new Date(filters.startDate);
     const end = new Date(filters.endDate);
-    const totalCalendarDays = Math.max(
+    const windowCalendarDays = Math.max(
       1,
       Math.round((end.getTime() - start.getTime()) / (1000 * 3600 * 24)) + 1
     );
 
-    let sundaysCount = 0;
-    const cur = new Date(start);
-    while (cur <= end) {
-      if (cur.getDay() === 0) {
-        sundaysCount++;
-      }
-      cur.setDate(cur.getDate() + 1);
-    }
-    const standardWorkingDays = Math.max(1, totalCalendarDays - sundaysCount);
-
-    // 3. Query attendance records in window
+    // 2. Query attendance records in window (including attendance_date for distinct calculation)
     const { data: attData } = await (supabase as any)
       .from("attendance_records")
-      .select("employee_id, status, work_location_type, is_regularised")
+      .select("employee_id, attendance_date, status, work_location_type, is_regularised")
       .in("employee_id", empIds)
       .gte("attendance_date", filters.startDate)
       .lte("attendance_date", filters.endDate);
 
-    // 4. Query approved leave requests in window
+    // 3. Query approved leave requests in window (including start_date and end_date for interval clipping)
     const { data: leaveData } = await (supabase as any)
       .from("leave_requests")
-      .select("employee_id, total_days")
+      .select("employee_id, start_date, end_date, total_days")
       .in("employee_id", empIds)
       .eq("approval_status", "APPROVED")
       .lte("start_date", filters.endDate)
       .gte("end_date", filters.startDate);
 
-    // 5. Query approved tour plans in window
+    // 4. Query approved tour plans in window
     const { data: tourData } = await (supabase as any)
       .from("tour_plans")
       .select("employee_id, start_date, end_date")
@@ -297,29 +290,84 @@ export class ReportService {
 
     // Aggregate per employee
     const items: WorkingDaysReportItem[] = employeeList.map((emp: any) => {
+      // DAT-15-03: Pro-rata employment period calculation
+      const empJoin = emp.joining_date ? new Date(emp.joining_date) : start;
+      const empExit = emp.resignation_date ? new Date(emp.resignation_date) : end;
+      const effectiveStart = new Date(Math.max(start.getTime(), empJoin.getTime()));
+      const effectiveEnd = new Date(Math.min(end.getTime(), empExit.getTime()));
+
+      let totalCalendarDays = windowCalendarDays;
+      let standardWorkingDays = 1;
+
+      if (effectiveStart <= effectiveEnd) {
+        totalCalendarDays = Math.max(
+          1,
+          Math.round((effectiveEnd.getTime() - effectiveStart.getTime()) / (1000 * 3600 * 24)) + 1
+        );
+        let sundaysCount = 0;
+        const cur = new Date(effectiveStart);
+        while (cur <= effectiveEnd) {
+          if (cur.getDay() === 0) {
+            sundaysCount++;
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+        standardWorkingDays = Math.max(1, totalCalendarDays - sundaysCount);
+      }
+
       const empAtt = (attData || []).filter((a: any) => a.employee_id === emp.id);
-      const presentDays = empAtt.filter((a: any) =>
-        ["PRESENT", "LATE", "HALF_DAY"].includes(a.status)
-      ).length;
-      const fieldDutyDays = empAtt.filter(
-        (a: any) => a.work_location_type === "FIELD"
-      ).length;
-      const lateDays = empAtt.filter((a: any) => a.status === "LATE").length;
-      const regularisedDays = empAtt.filter((a: any) => a.is_regularised).length;
 
-      const empLeaves = (leaveData || []).filter((l: any) => l.employee_id === emp.id);
-      const approvedLeaveDays = empLeaves.reduce(
-        (acc: number, l: any) => acc + (Number(l.total_days) || 0),
-        0
+      // DAT-15-01: Count DISTINCT attendance dates for present days to eliminate multi-punch inflation
+      const presentDates = new Set(
+        empAtt
+          .filter((a: any) => ["PRESENT", "LATE", "HALF_DAY"].includes(a.status))
+          .map((a: any) => a.attendance_date)
       );
+      const presentDays = presentDates.size;
 
+      const fieldDutyDates = new Set(
+        empAtt
+          .filter((a: any) => a.work_location_type === "FIELD")
+          .map((a: any) => a.attendance_date)
+      );
+      const fieldDutyDays = fieldDutyDates.size;
+
+      const lateDates = new Set(
+        empAtt
+          .filter((a: any) => a.status === "LATE")
+          .map((a: any) => a.attendance_date)
+      );
+      const lateDays = lateDates.size;
+
+      const regularisedDates = new Set(
+        empAtt
+          .filter((a: any) => a.is_regularised)
+          .map((a: any) => a.attendance_date)
+      );
+      const regularisedDays = regularisedDates.size;
+
+      // DAT-15-02: Clip multi-day leave requests strictly to the employee's active period in the window
+      const empLeaves = (leaveData || []).filter((l: any) => l.employee_id === emp.id);
+      let approvedLeaveDays = 0;
+      for (const l of empLeaves) {
+        const lStart = Math.max(new Date(l.start_date).getTime(), effectiveStart.getTime());
+        const lEnd = Math.min(new Date(l.end_date).getTime(), effectiveEnd.getTime());
+        if (lStart <= lEnd) {
+          const clippedDays = Math.round((lEnd - lStart) / (1000 * 3600 * 24)) + 1;
+          approvedLeaveDays += Math.min(Number(l.total_days) || clippedDays, clippedDays);
+        }
+      }
+
+      // Clip tours to employee active period
       const empTours = (tourData || []).filter((t: any) => t.employee_id === emp.id);
       let tourDays = 0;
       for (const t of empTours) {
-        const tStart = new Date(Math.max(new Date(t.start_date).getTime(), start.getTime()));
-        const tEnd = new Date(Math.min(new Date(t.end_date).getTime(), end.getTime()));
-        const d = Math.max(1, Math.round((tEnd.getTime() - tStart.getTime()) / (1000 * 3600 * 24)) + 1);
-        tourDays += d;
+        const tStart = new Date(Math.max(new Date(t.start_date).getTime(), effectiveStart.getTime()));
+        const tEnd = new Date(Math.min(new Date(t.end_date).getTime(), effectiveEnd.getTime()));
+        if (tStart <= tEnd) {
+          const d = Math.max(1, Math.round((tEnd.getTime() - tStart.getTime()) / (1000 * 3600 * 24)) + 1);
+          tourDays += d;
+        }
       }
 
       const excusedDays = presentDays + approvedLeaveDays + tourDays;
@@ -401,11 +449,33 @@ export class ReportService {
 
     const typesList = leaveTypes || [];
 
-    // Fetch all relevant ledger entries
-    const { data: ledgerEntries } = await (supabase as any)
-      .from("leave_ledger")
-      .select("employee_id, leave_type_id, transaction_type, days, created_at")
-      .in("employee_id", empIds);
+    // PERF-15-01: Try server-side aggregation RPC fn_get_leave_ledger_summary to eliminate PostgREST row limits
+    let rpcSummaryMap: Map<string, any> | null = null;
+    try {
+      const { data: rpcData, error: rpcErr } = await (supabase as any).rpc("fn_get_leave_ledger_summary", {
+        p_employee_ids: empIds,
+        p_start_date: filters.startDate,
+        p_end_date: filters.endDate,
+      });
+      if (!rpcErr && rpcData && Array.isArray(rpcData)) {
+        rpcSummaryMap = new Map();
+        for (const row of rpcData) {
+          rpcSummaryMap.set(`${row.employee_id}_${row.leave_type_id}`, row);
+        }
+      }
+    } catch {
+      // Fallback to client-side ledger query if RPC not yet deployed
+    }
+
+    // Fetch ledger entries directly if RPC was not used
+    let ledgerEntries: any[] = [];
+    if (!rpcSummaryMap) {
+      const { data: rawLedger } = await (supabase as any)
+        .from("leave_ledger")
+        .select("employee_id, leave_type_id, transaction_type, days, created_at")
+        .in("employee_id", empIds);
+      ledgerEntries = rawLedger || [];
+    }
 
     // Fetch pending requests
     const { data: pendingRequests } = await (supabase as any)
@@ -420,29 +490,36 @@ export class ReportService {
 
     for (const emp of employeeList) {
       for (const lt of typesList) {
-        const empLedger = (ledgerEntries || []).filter(
-          (l: any) => l.employee_id === emp.id && l.leave_type_id === lt.id
-        );
-
         let openingBalance = 0;
         let creditedDays = 0;
         let debitedDays = 0;
 
-        for (const entry of empLedger) {
-          const entryDate = entry.created_at.slice(0, 10);
-          const days = Number(entry.days) || 0;
+        const summaryRow = rpcSummaryMap?.get(`${emp.id}_${lt.id}`);
+        if (summaryRow) {
+          openingBalance = Number(summaryRow.opening_balance) || 0;
+          creditedDays = Number(summaryRow.credited_days) || 0;
+          debitedDays = Number(summaryRow.debited_days) || 0;
+        } else {
+          const empLedger = ledgerEntries.filter(
+            (l: any) => l.employee_id === emp.id && l.leave_type_id === lt.id
+          );
 
-          if (entryDate < filters.startDate) {
-            if (["ALLOCATION", "CREDIT"].includes(entry.transaction_type)) {
-              openingBalance += days;
-            } else if (entry.transaction_type === "DEBIT") {
-              openingBalance -= days;
-            }
-          } else if (entryDate <= filters.endDate) {
-            if (["ALLOCATION", "CREDIT"].includes(entry.transaction_type)) {
-              creditedDays += days;
-            } else if (entry.transaction_type === "DEBIT") {
-              debitedDays += days;
+          for (const entry of empLedger) {
+            const entryDate = entry.created_at.slice(0, 10);
+            const days = Number(entry.days) || 0;
+
+            if (entryDate < filters.startDate) {
+              if (["ALLOCATION", "CREDIT"].includes(entry.transaction_type)) {
+                openingBalance += days;
+              } else if (entry.transaction_type === "DEBIT") {
+                openingBalance -= days;
+              }
+            } else if (entryDate <= filters.endDate) {
+              if (["ALLOCATION", "CREDIT"].includes(entry.transaction_type)) {
+                creditedDays += days;
+              } else if (entry.transaction_type === "DEBIT") {
+                debitedDays += days;
+              }
             }
           }
         }
@@ -472,9 +549,12 @@ export class ReportService {
       }
     }
 
+    // DAT-15-04: Conforms output item count to requested pageSize
     const totalCount = (empCount || 0) * (typesList.length || 1);
+    const pagedItems = items.slice(0, pageSize);
+
     return {
-      items,
+      items: pagedItems,
       totalCount,
       page,
       pageSize,
