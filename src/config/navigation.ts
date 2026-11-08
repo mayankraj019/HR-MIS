@@ -205,10 +205,12 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         href: "/programme-linkage",
         iconName: "GitMerge",
         allowedRoles: [
-          "PROGRAMME_MANAGER",
           "SUPER_ADMIN",
+          "STATE_MANAGER",
+          "PROGRAMME_MANAGER",
           "DISTRICT_MANAGER",
           "BLOCK_MANAGER",
+          "EMPLOYEE",
         ],
         isMobilePrimary: false,
       },

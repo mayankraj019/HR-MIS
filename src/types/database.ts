@@ -26,6 +26,9 @@ export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 export type TaskStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED" | "OVERDUE" | "CANCELLED" | "ON_HOLD" | "SUBMITTED_FOR_REVIEW" | "RETURNED_FOR_CORRECTION";
 export type PlanType = "WEEKLY" | "MONTHLY";
 export type CommunityInstitutionType = "SHG" | "FPO" | "VO" | "FARMER_CLUB" | "CLUSTER";
+export type BeneficiaryCategory = "LIVELIHOODS" | "AGRICULTURE" | "LIVESTOCK" | "WATERSHED" | "WOMEN_EMPOWERMENT" | "SKILL_DEVELOPMENT";
+export type ActivityLinkageType = "FIELD_VISIT" | "DAILY_ACTIVITY" | "TRAINING";
+export type EngagementType = "DIRECT_INTERACTION" | "TRAINING_PARTICIPATION" | "FARM_INPUT_DISTRIBUTION" | "SHG_MEETING" | "ADVISORY_SUPPORT";
 export type DocumentClassificationTier = "TIER_1_PUBLIC" | "TIER_2_INTERNAL" | "TIER_3_CONFIDENTIAL" | "TIER_4_HIGHLY_RESTRICTED";
 export type DocumentType =
   | "APPOINTMENT_LETTER"
@@ -538,6 +541,7 @@ export interface Database {
           purpose: string;
           activity_undertaken: string;
           community_institution_id: string | null;
+          beneficiary_id: string | null;
           beneficiary_details: string | null;
           beneficiaries_met_count: number;
           persons_met: string;
@@ -576,6 +580,7 @@ export interface Database {
           purpose: string;
           activity_undertaken: string;
           community_institution_id?: string | null;
+          beneficiary_id?: string | null;
           beneficiary_details?: string | null;
           beneficiaries_met_count?: number;
           persons_met: string;
@@ -614,6 +619,7 @@ export interface Database {
           purpose?: string;
           activity_undertaken?: string;
           community_institution_id?: string | null;
+          beneficiary_id?: string | null;
           beneficiary_details?: string | null;
           beneficiaries_met_count?: number;
           persons_met?: string;
@@ -672,6 +678,8 @@ export interface Database {
           tour_plan_id: string | null;
           district_id: string | null;
           block_id: string | null;
+          community_institution_id: string | null;
+          beneficiary_id: string | null;
           remarks: string | null;
           created_at: string;
           updated_at: string;
@@ -706,6 +714,8 @@ export interface Database {
           tour_plan_id?: string | null;
           district_id?: string | null;
           block_id?: string | null;
+          community_institution_id?: string | null;
+          beneficiary_id?: string | null;
           remarks?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -740,6 +750,8 @@ export interface Database {
           tour_plan_id?: string | null;
           district_id?: string | null;
           block_id?: string | null;
+          community_institution_id?: string | null;
+          beneficiary_id?: string | null;
           remarks?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -1240,6 +1252,7 @@ export interface Database {
           id: string;
           training_id: string;
           employee_id: string;
+          beneficiary_id: string | null;
           attendance_status: "PRESENT" | "ABSENT" | "PARTIAL";
           completion_status: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "NOT_COMPLETED";
           completion_grade: string | null;
@@ -1255,6 +1268,7 @@ export interface Database {
           id?: string;
           training_id: string;
           employee_id: string;
+          beneficiary_id?: string | null;
           attendance_status?: "PRESENT" | "ABSENT" | "PARTIAL";
           completion_status?: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "NOT_COMPLETED";
           completion_grade?: string | null;
@@ -1270,6 +1284,7 @@ export interface Database {
           id?: string;
           training_id?: string;
           employee_id?: string;
+          beneficiary_id?: string | null;
           attendance_status?: "PRESENT" | "ABSENT" | "PARTIAL";
           completion_status?: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "NOT_COMPLETED";
           completion_grade?: string | null;
@@ -1615,6 +1630,97 @@ export interface Database {
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
+        };
+      };
+      beneficiaries: {
+        Row: {
+          id: string;
+          beneficiary_code: string;
+          full_name: string;
+          project_id: string;
+          district_id: string;
+          block_id: string;
+          village_id: string | null;
+          community_institution_id: string | null;
+          contact_phone: string | null;
+          gender: "MALE" | "FEMALE" | "OTHER" | null;
+          category: BeneficiaryCategory;
+          is_active: boolean;
+          created_by_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          beneficiary_code: string;
+          full_name: string;
+          project_id: string;
+          district_id: string;
+          block_id: string;
+          village_id?: string | null;
+          community_institution_id?: string | null;
+          contact_phone?: string | null;
+          gender?: "MALE" | "FEMALE" | "OTHER" | null;
+          category?: BeneficiaryCategory;
+          is_active?: boolean;
+          created_by_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          beneficiary_code?: string;
+          full_name?: string;
+          project_id?: string;
+          district_id?: string;
+          block_id?: string;
+          village_id?: string | null;
+          community_institution_id?: string | null;
+          contact_phone?: string | null;
+          gender?: "MALE" | "FEMALE" | "OTHER" | null;
+          category?: BeneficiaryCategory;
+          is_active?: boolean;
+          created_by_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      activity_beneficiary_linkages: {
+        Row: {
+          id: string;
+          activity_type: ActivityLinkageType;
+          field_visit_id: string | null;
+          daily_activity_id: string | null;
+          training_id: string | null;
+          beneficiary_id: string;
+          engagement_type: EngagementType;
+          notes: string | null;
+          recorded_by_id: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          activity_type: ActivityLinkageType;
+          field_visit_id?: string | null;
+          daily_activity_id?: string | null;
+          training_id?: string | null;
+          beneficiary_id: string;
+          engagement_type?: EngagementType;
+          notes?: string | null;
+          recorded_by_id: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          activity_type?: ActivityLinkageType;
+          field_visit_id?: string | null;
+          daily_activity_id?: string | null;
+          training_id?: string | null;
+          beneficiary_id?: string;
+          engagement_type?: EngagementType;
+          notes?: string | null;
+          recorded_by_id?: string;
+          created_at?: string;
         };
       };
       employee_documents: {
