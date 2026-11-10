@@ -20,6 +20,7 @@ import {
   SignedUrlResponse,
 } from "@/types/hrDocument";
 import { ValidationError, DatabaseError, NotFoundError } from "@/lib/errors";
+import { StorageSecurityService } from "@/lib/services/storageSecurity";
 
 const ALLOWED_MIME_TYPES = [
   "application/pdf",
@@ -33,16 +34,20 @@ const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export class HRDocumentService {
   /**
-   * Sanitizes filename for secure storage paths.
+   * Sanitizes filename for secure storage paths, preventing directory traversal and control characters.
    */
   private static sanitizeFilename(filename: string): string {
-    return filename.replace(/[^a-zA-Z0-9._-]/g, "_");
+    return StorageSecurityService.sanitizeFilename(filename);
   }
 
   /**
-   * Validates file properties before storage upload.
+   * Validates file properties before storage upload:
+   * - Size limits
+   * - Supported MIME type
+   * - Extension vs MIME type coherence
+   * - Deep binary magic-byte inspection (when buffer is available)
    */
-  private static validateFile(file: { name: string; size: number; type: string }): void {
+  private static validateFile(file: { name: string; size: number; type: string; buffer?: ArrayBuffer | Uint8Array }): void {
     if (!file) {
       throw new ValidationError("File payload is required.");
     }
@@ -58,6 +63,17 @@ export class HRDocumentService {
       throw new ValidationError(
         `File MIME type "${file.type}" is not supported. Allowed types: PDF, JPEG, PNG, WEBP, DOCX.`
       );
+    }
+
+    // Check extension and MIME type coherence
+    StorageSecurityService.validateExtensionMimeCoherence(file.name, file.type);
+
+    // Deep binary magic byte verification if buffer is available
+    if (file.buffer) {
+      const magicCheck = StorageSecurityService.verifyMagicBytes(file.buffer, file.type);
+      if (!magicCheck.isValid) {
+        throw new ValidationError(magicCheck.errorMessage || "Binary file header validation failed.");
+      }
     }
   }
 
