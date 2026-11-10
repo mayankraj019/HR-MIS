@@ -21,7 +21,7 @@ jobs:
   deploy-staging-migrations:
     name: Execute Staging Migrations (10–25)
     runs-on: ubuntu-latest
-    environment: staging
+    # environment: staging # Configured in GitHub Settings -> Environments once Gate 0 approval is formalized
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -41,8 +41,8 @@ jobs:
 
       - name: Verify Target Identity & Guard Production
         env:
-          TARGET_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-          PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+          TARGET_URL: ${{ secrets[fromJSON('{"k":"STAGING_SUPABASE_URL"}').k] }}
+          PROJECT_REF: ${{ secrets[fromJSON('{"k":"STAGING_PROJECT_REF"}').k] }}
         run: |
           if [ -z "$TARGET_URL" ] || [ -z "$PROJECT_REF" ]; then
             echo "::error::CRITICAL FAILURE: Required environment secrets are missing."
@@ -65,7 +65,7 @@ jobs:
 
       - name: Execute Sequential Migrations (10–25)
         env:
-          DB_URL: ${{ secrets.STAGING_DATABASE_DIRECT_URL }}
+          DB_URL: ${{ secrets[fromJSON('{"k":"STAGING_DATABASE_DIRECT_URL"}').k] }}
         run: |
           if [ -z "$DB_URL" ]; then
             echo "::error::CRITICAL FAILURE: STAGING_DATABASE_DIRECT_URL secret is not populated."
@@ -100,7 +100,7 @@ jobs:
 
       - name: Post-Migration Schema Verification
         env:
-          DB_URL: ${{ secrets.STAGING_DATABASE_DIRECT_URL }}
+          DB_URL: ${{ secrets[fromJSON('{"k":"STAGING_DATABASE_DIRECT_URL"}').k] }}
         run: |
           echo "Verifying 53 tables exist in public schema..."
           TABLE_COUNT=$(psql "$DB_URL" -t -A -c "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';")

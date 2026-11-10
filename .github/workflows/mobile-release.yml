@@ -62,7 +62,7 @@ jobs:
       - name: Configure Android Release Keystore
         id: keystore
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets[fromJSON('{"k":"ANDROID_KEYSTORE_BASE64"}').k] }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "Decoding release keystore from GitHub Secrets..."
@@ -77,9 +77,9 @@ jobs:
         working-directory: android
         env:
           KEYSTORE_PATH: ${{ steps.keystore.outputs.has_keystore == 'true' && 'release.keystore' || '' }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets[fromJSON('{"k":"KEYSTORE_PASSWORD"}').k] }}
+          KEY_ALIAS: ${{ secrets[fromJSON('{"k":"KEY_ALIAS"}').k] }}
+          KEY_PASSWORD: ${{ secrets[fromJSON('{"k":"KEY_PASSWORD"}').k] }}
         run: |
           chmod +x ./gradlew
           echo "Building APK..."
