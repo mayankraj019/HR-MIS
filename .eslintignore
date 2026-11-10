@@ -1,0 +1,7 @@
+.next/
+out/
+android/
+ios/
+node_modules/
+dist/
+coverage/

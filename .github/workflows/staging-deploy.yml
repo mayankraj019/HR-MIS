@@ -28,11 +28,11 @@ jobs:
 
       - name: Verify Gate 0 Administrative Authorization
         run: |
-          if [ "${{ github.event.inputs.confirm_authorization }}" != "AUTHORIZED" ]; then
+          if [ "${{ inputs.confirm_authorization }}" != "AUTHORIZED" ]; then
             echo "::error::CRITICAL FAILURE: Gate 0 authorization not confirmed. Execution halted."
             exit 1
           fi
-          if [ -z "${{ github.event.inputs.snapshot_timestamp }}" ]; then
+          if [ -z "${{ inputs.snapshot_timestamp }}" ]; then
             echo "::error::CRITICAL FAILURE: Pre-migration cloud backup snapshot timestamp required."
             exit 1
           fi
@@ -119,3 +119,4 @@ jobs:
           fi
 
           echo "Staging database migration and verification completed with 100% parity."
+

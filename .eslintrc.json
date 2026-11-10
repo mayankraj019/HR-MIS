@@ -1,3 +1,12 @@
 {
-  "extends": "next/core-web-vitals"
+  "extends": "next/core-web-vitals",
+  "ignorePatterns": [
+    ".next/",
+    "out/",
+    "android/",
+    "ios/",
+    "node_modules/",
+    "dist/",
+    "coverage/"
+  ]
 }
