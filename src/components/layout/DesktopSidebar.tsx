@@ -24,6 +24,7 @@ import {
   MapPin,
   ChevronRight,
   ChevronLeft,
+  Settings,
 } from "lucide-react";
 
 interface DesktopSidebarProps {
@@ -133,6 +134,12 @@ const ICON_CONFIG: Record<string, NavIconConfig> = {
   },
   History: {
     icon: History,
+    color: "text-slate-600",
+    activeColor: "text-slate-800",
+    bgSoft: "bg-slate-100 text-slate-800",
+  },
+  Settings: {
+    icon: Settings,
     color: "text-slate-600",
     activeColor: "text-slate-800",
     bgSoft: "bg-slate-100 text-slate-800",

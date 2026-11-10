@@ -75,97 +75,20 @@ export default function AdminAccountsPage() {
         .order("created_at", { ascending: false });
 
       if (error) {
-        // Fallback demo data if DB query fails due to local placeholder config
-        const defaultFields = {
-          department: null,
-          joining_date: null,
-          base_location: null,
-          emergency_contact_name: null,
-          emergency_contact_phone: null,
-          blood_group: null,
-          created_by: null,
-          updated_by: null,
-          deactivated_at: null,
-          deactivated_by: null,
-          employment_type: "REGULAR" as const,
-          qualification: null,
-          home_block_id: null,
-          personal_email: null,
-          date_of_birth: null,
-          gender: null,
-        };
-
-        setEmployees([
-          {
-            id: "emp-demo-1",
-            user_id: "usr-demo-1",
-            employee_code: "BAIF-GUJ-1001",
-            full_name: "Ramesh Patel",
-            official_email: "patel.ramesh@baif.org.in",
-            phone_number: "+91 98765 00001",
-            designation: "Field Officer",
-            primary_role: "EMPLOYEE",
-            reporting_manager_id: null,
-            home_district_id: null,
-            is_active: true,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            ...defaultFields,
-          },
-          {
-            id: "emp-demo-2",
-            user_id: "usr-demo-2",
-            employee_code: "BAIF-GUJ-1002",
-            full_name: "Suresh Chauhan",
-            official_email: "suresh.chauhan@baif.org.in",
-            phone_number: "+91 98765 00002",
-            designation: "Block Manager",
-            primary_role: "BLOCK_MANAGER",
-            reporting_manager_id: null,
-            home_district_id: null,
-            is_active: true,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            ...defaultFields,
-          },
-          {
-            id: "emp-demo-3",
-            user_id: "usr-demo-3",
-            employee_code: "BAIF-GUJ-1003",
-            full_name: "Anil Vasava",
-            official_email: "anil.vasava@baif.org.in",
-            phone_number: "+91 98765 00003",
-            designation: "Field Assistant",
-            primary_role: "EMPLOYEE",
-            reporting_manager_id: null,
-            home_district_id: null,
-            is_active: false, // Suspended
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            ...defaultFields,
-          },
-          {
-            id: "emp-demo-4",
-            user_id: "usr-demo-4",
-            employee_code: "BAIF-GUJ-1010",
-            full_name: "Dr. K. Sharma",
-            official_email: "sharma.k@baif.org.in",
-            phone_number: "+91 98765 00010",
-            designation: "State Director",
-            primary_role: "STATE_MANAGER",
-            reporting_manager_id: null,
-            home_district_id: null,
-            is_active: true,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            ...defaultFields,
-          },
-        ]);
+        setEmployees([]);
+        setFeedback({
+          type: "error",
+          message: error.message || "Failed to load employee directory from database.",
+        });
       } else {
         setEmployees(data || []);
       }
-    } catch {
-      // Ignore network errors in preview
+    } catch (err: any) {
+      setEmployees([]);
+      setFeedback({
+        type: "error",
+        message: err?.message || "Unexpected error loading employee directory.",
+      });
     } finally {
       setLoadingEmployees(false);
     }
@@ -179,29 +102,20 @@ export default function AdminAccountsPage() {
         .order("created_at", { ascending: false });
 
       if (error) {
-        setRequests([
-          {
-            id: "req-demo-1",
-            user_id: null,
-            employee_code: "BAIF-GUJ-1055",
-            full_name: "Pooja Varma",
-            official_email: "pooja.varma@baif.org.in",
-            phone_number: "+91 98765 43210",
-            requested_role: "EMPLOYEE",
-            district_id: null,
-            status: "PENDING",
-            reviewed_by: null,
-            reviewed_at: null,
-            rejection_reason: null,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          },
-        ]);
+        setRequests([]);
+        setFeedback({
+          type: "error",
+          message: error.message || "Failed to load account requests from database.",
+        });
       } else {
         setRequests(data || []);
       }
-    } catch {
-      // Ignore preview errors
+    } catch (err: any) {
+      setRequests([]);
+      setFeedback({
+        type: "error",
+        message: err?.message || "Unexpected error loading account requests.",
+      });
     }
   }, []);
 

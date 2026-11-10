@@ -30,6 +30,22 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         ],
         isMobilePrimary: true,
       },
+      {
+        id: "settings",
+        title: "Settings & Preferences",
+        href: "/settings",
+        iconName: "Settings",
+        allowedRoles: [
+          "SUPER_ADMIN",
+          "PROGRAMME_MANAGER",
+          "STATE_MANAGER",
+          "DISTRICT_MANAGER",
+          "BLOCK_MANAGER",
+          "MIS_MANAGER",
+          "EMPLOYEE",
+        ],
+        isMobilePrimary: false,
+      },
     ],
   },
   {

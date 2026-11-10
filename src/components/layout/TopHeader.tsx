@@ -7,7 +7,7 @@ import { UserRole, ROLES } from "@/types/roles";
 import { SyncStatus } from "@/types/ui";
 import { useAuth } from "@/context/AuthContext";
 import { NotificationService } from "@/lib/services/notificationService";
-import { Bell, ChevronDown, LogOut, Shield } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Shield, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TopHeaderProps {
@@ -222,8 +222,17 @@ export function TopHeader({
                 </div>
               </div>
 
-              {/* Sign Out Action */}
-              <div className="px-2 pt-2 border-t border-[#E2E8F0] mt-1">
+              {/* Settings Action */}
+              <div className="px-2 pt-2 border-t border-[#E2E8F0] mt-1 space-y-1">
+                <Link
+                  href="/settings"
+                  onClick={() => setIsProfileOpen(false)}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[#122F53] hover:bg-[#F1F5F9] rounded-lg transition-colors cursor-pointer"
+                >
+                  <Settings className="w-4 h-4 text-slate-500" />
+                  <span>Settings & Preferences</span>
+                </Link>
+
                 <button
                   type="button"
                   onClick={handleSignOut}
