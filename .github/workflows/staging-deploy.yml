@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Staging Database Migration Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_authorization:
+        description: "Type 'AUTHORIZED' to confirm written Gate 0 approval from BAIF Project Director"
+        required: true
+        default: ""
+      snapshot_timestamp:
+        description: "Enter Supabase Cloud pre-migration snapshot timestamp (e.g., 2026-11-10T18:00:00Z)"
+        required: true
+        default: ""
+
+concurrency:
+  group: staging-migration-execution
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging-migrations:
+    name: Execute Staging Migrations (10–25)
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Gate 0 Administrative Authorization
+        run: |
+          if [ "${{ github.event.inputs.confirm_authorization }}" != "AUTHORIZED" ]; then
+            echo "::error::CRITICAL FAILURE: Gate 0 authorization not confirmed. Execution halted."
+            exit 1
+          fi
+          if [ -z "${{ github.event.inputs.snapshot_timestamp }}" ]; then
+            echo "::error::CRITICAL FAILURE: Pre-migration cloud backup snapshot timestamp required."
+            exit 1
+          fi
+          echo "Gate 0 administrative confirmation verified."
+          echo "Pre-migration snapshot timestamp: ${{ github.event.inputs.snapshot_timestamp }}"
+
+      - name: Verify Target Identity & Guard Production
+        env:
+          TARGET_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+        run: |
+          if [ -z "$TARGET_URL" ] || [ -z "$PROJECT_REF" ]; then
+            echo "::error::CRITICAL FAILURE: Required environment secrets are missing."
+            exit 1
+          fi
+          if [ "$PROJECT_REF" != "ubkrrwqfidedlvdgmwxj" ]; then
+            echo "::error::CRITICAL FAILURE: Target project ref '$PROJECT_REF' does not match authorized ref 'ubkrrwqfidedlvdgmwxj'."
+            exit 1
+          fi
+          if [[ "$TARGET_URL" == *"prod"* ]]; then
+            echo "::error::CRITICAL FAILURE: Target URL contains 'prod'. Production modification blocked."
+            exit 1
+          fi
+          echo "Target identity verified: ubkrrwqfidedlvdgmwxj. Dedicated staging tier confirmed."
+
+      - name: Setup PostgreSQL Client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+
+      - name: Execute Sequential Migrations (10–25)
+        env:
+          DB_URL: ${{ secrets.STAGING_DATABASE_DIRECT_URL }}
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::CRITICAL FAILURE: STAGING_DATABASE_DIRECT_URL secret is not populated."
+            exit 1
+          fi
+
+          echo "Applying migrations sequentially with ON_ERROR_STOP=1..."
+          MIGRATIONS=(
+            "20261027000001_phase6_attendance_and_geofencing.sql"
+            "20261027000002_phase7_work_planning_and_task_management.sql"
+            "20261027000003_phase7_remediation_and_security_hardening.sql"
+            "20261105000001_phase8_field_visits_and_tour_management.sql"
+            "20261106000001_phase8_1_remediation_and_security_hardening.sql"
+            "20261106000002_leave_management.sql"
+            "20261107000001_phase10_training_and_performance_management.sql"
+            "20261107000002_phase10_1_security_hardening.sql"
+            "20261108000001_phase11_programme_and_beneficiary_linkage.sql"
+            "20261108000002_phase12_meetings_and_action_tracking.sql"
+            "20261108000003_phase12_1_security_hardening.sql"
+            "20261109000001_phase13_hr_documents_lifecycle_and_exit.sql"
+            "20261109000002_phase14_compliance_and_notifications.sql"
+            "20261109000003_phase14_1_security_hardening.sql"
+            "20261109000004_phase15_reports_and_analytics.sql"
+            "20261109000005_phase16_integrated_qa_and_security_hardening.sql"
+          )
+
+          for mig in "${MIGRATIONS[@]}"; do
+            echo "Applying migration: $mig..."
+            psql "$DB_URL" -v ON_ERROR_STOP=1 --single-transaction -f "supabase/migrations/$mig"
+            echo "Successfully applied: $mig"
+          done
+
+      - name: Post-Migration Schema Verification
+        env:
+          DB_URL: ${{ secrets.STAGING_DATABASE_DIRECT_URL }}
+        run: |
+          echo "Verifying 53 tables exist in public schema..."
+          TABLE_COUNT=$(psql "$DB_URL" -t -A -c "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';")
+          echo "Observed table count: $TABLE_COUNT (Expected: 53)"
+          if [ "$TABLE_COUNT" -ne 53 ]; then
+            echo "::error::Table count mismatch! Expected 53, found $TABLE_COUNT."
+            exit 1
+          fi
+
+          echo "Verifying 100% RLS coverage..."
+          NO_RLS=$(psql "$DB_URL" -t -A -c "SELECT COUNT(*) FROM pg_class JOIN pg_namespace ON pg_namespace.oid = pg_class.relnamespace WHERE pg_namespace.nspname = 'public' AND pg_class.relkind = 'r' AND relrowsecurity = FALSE;")
+          echo "Tables without RLS: $NO_RLS (Expected: 0)"
+          if [ "$NO_RLS" -ne 0 ]; then
+            echo "::error::RLS policy violation! $NO_RLS tables have RLS disabled."
+            exit 1
+          fi
+
+          echo "Staging database migration and verification completed with 100% parity."

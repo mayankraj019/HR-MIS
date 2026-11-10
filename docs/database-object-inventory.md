@@ -269,4 +269,13 @@ graph TD
     M24 --> M25[25. Phase 16 Integrated QA]
 ```
 
-**Verification Verdict:** The database schema is 100% reconciled, fully indexed, and protected by comprehensive Row-Level Security and audit triggers.
+## 8. Staging Environment Parity Audit (Phase 20C Empirical Evidence)
+
+An empirical read-only REST probe conducted on November 10, 2026, against candidate staging instance `ubkrrwqfidedlvdgmwxj.supabase.co` established:
+
+* **Source Control Schema:** 53 base tables, 61 functions, 251 triggers, 164 RLS policies, 3 storage buckets across all 25 migrations.
+* **Remote Staging Schema:** Exactly 17 tables present (Migrations 01–09). All 36 tables from Migrations 10–25 return HTTP 404.
+* **Data Volume:** 0 records across all verified tables.
+* **Hosted Status:** Staging is frozen at Migration 09. Application of Migrations 10–25 remains **BLOCKED** pending formal Gate 0 administrative authorization and pre-migration cloud backup snapshot capture.
+
+**Verification Verdict:** The database schema in source control is 100% reconciled, fully indexed, and protected by comprehensive Row-Level Security and audit triggers. Remote staging database application remains strictly gated.
